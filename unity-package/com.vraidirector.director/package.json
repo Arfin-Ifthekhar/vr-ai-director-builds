@@ -1,0 +1,9 @@
+{
+  "name": "com.vraidirector.director",
+  "version": "1.0.0",
+  "displayName": "VR AI Director",
+  "description": "Spectator camera director built into a VR game by the VR AI Director build service. It is inactive unless the VR AI Director desktop app launches the game.",
+  "unity": "2021.3",
+  "license": "GPL-2.0-or-later",
+  "author": { "name": "VR AI Director" }
+}

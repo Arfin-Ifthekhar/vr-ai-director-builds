@@ -1,0 +1,146 @@
+# Builds an open-source Unity VR game for Windows with VR AI Director built in, publishes the ZIP as a
+# GitHub release in this repository and adds it to the VR AI Director game library as "Unverified".
+# Started by the catalog service when a developer selects "Build from GitHub" in the desktop app.
+#
+# Security: workflow inputs never reach a shell directly (they pass through env and are validated);
+# the job that runs the game's own Unity code gets no publishing token and a read-only GITHUB_TOKEN.
+name: Build game
+run-name: "Build ${{ inputs.game_id }} from ${{ inputs.repository }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_id: { description: Catalog build id, required: true, type: string }
+      repository: { description: "Public GitHub repository (owner/name)", required: true, type: string }
+      ref: { description: "Branch, tag or commit (default branch when empty)", required: false, type: string, default: "" }
+      game_id: { description: Library id, required: true, type: string }
+      title: { description: Library title, required: true, type: string }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ inputs.game_id }}
+  cancel-in-progress: false
+
+env:
+  BUILD_ID: ${{ inputs.build_id }}
+  VRAID_SITE: ${{ vars.VRAID_SITE }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      commit: ${{ steps.check.outputs.commit }}
+      short: ${{ steps.check.outputs.short }}
+      unity: ${{ steps.check.outputs.unity }}
+      license: ${{ steps.check.outputs.license }}
+      version: ${{ steps.check.outputs.version }}
+      tag: ${{ steps.check.outputs.tag }}
+      game_id: ${{ steps.check.outputs.game_id }}
+      repository: ${{ steps.check.outputs.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - id: check
+        working-directory: scripts
+        env:
+          REPOSITORY: ${{ inputs.repository }}
+          REF: ${{ inputs.ref }}
+          GAME_ID: ${{ inputs.game_id }}
+          TITLE: ${{ inputs.title }}
+          GH_TOKEN: ${{ github.token }}
+          VRAID_BUILDER_TOKEN: ${{ secrets.VRAID_BUILDER_TOKEN }}
+        run: python3 prepare.py
+
+  build:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Free disk space for large projects
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with: { tool-cache: false, android: true, dotnet: true, haskell: true, large-packages: true, docker-images: false, swap-storage: true }
+      - uses: actions/checkout@v4
+        with: { path: service, persist-credentials: false }
+      - name: Download the game's source
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ needs.prepare.outputs.repository }}
+          ref: ${{ needs.prepare.outputs.commit }}
+          path: project
+          lfs: true
+          persist-credentials: false
+      - name: Add VR AI Director to the project
+        run: cp -R service/unity-package/com.vraidirector.director project/Packages/com.vraidirector.director
+      - name: Build for Windows (Unity ${{ needs.prepare.outputs.unity }}, Mono)
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: project
+          unityVersion: ${{ needs.prepare.outputs.unity }}
+          targetPlatform: StandaloneWindows64
+          buildName: ${{ needs.prepare.outputs.game_id }}
+          buildMethod: VRAIDirector.Editor.Builder.Build
+          customParameters: -vraidGameId ${{ needs.prepare.outputs.game_id }}
+          versioning: None
+          allowDirtyBuild: true
+      - name: Package the build
+        working-directory: service/scripts
+        run: python3 package.py "$GITHUB_WORKSPACE/build/StandaloneWindows64" "${{ needs.prepare.outputs.game_id }}" "$GITHUB_WORKSPACE/dist"
+      - uses: actions/upload-artifact@v4
+        with: { name: game-build, path: dist/, retention-days: 2, compression-level: 0 }
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: game-build, path: dist }
+      - name: Publish the release file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          TITLE: ${{ inputs.title }}
+          REPOSITORY: ${{ needs.prepare.outputs.repository }}
+          COMMIT: ${{ needs.prepare.outputs.commit }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 && gh release delete "$TAG" --yes --cleanup-tag
+          gh release create "$TAG" dist/*.zip --title "$TITLE ($TAG)" \
+            --notes "Windows build of https://github.com/$REPOSITORY at $COMMIT with VR AI Director built in. Install through the VR AI Director app."
+      - name: Add to the game library
+        working-directory: scripts
+        env:
+          GAME_ID: ${{ needs.prepare.outputs.game_id }}
+          REPOSITORY: ${{ needs.prepare.outputs.repository }}
+          TITLE: ${{ inputs.title }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          COMMIT: ${{ needs.prepare.outputs.commit }}
+          UNITY: ${{ needs.prepare.outputs.unity }}
+          LICENSE: ${{ needs.prepare.outputs.license }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          VRAID_BUILDER_TOKEN: ${{ secrets.VRAID_BUILDER_TOKEN }}
+        run: python3 publish.py "$GITHUB_WORKSPACE/dist"
+
+  report-failure:
+    needs: [prepare, build, publish]
+    if: failure() || cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - working-directory: scripts
+        env:
+          VRAID_BUILDER_TOKEN: ${{ secrets.VRAID_BUILDER_TOKEN }}
+          REASON: ${{ needs.prepare.outputs.commit == '' && 'The repository check failed. Open the run log for the reason.' || 'The Unity build or publishing failed. Open the run log for details.' }}
+        run: python3 report.py failed "$REASON"

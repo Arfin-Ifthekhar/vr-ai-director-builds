@@ -1,0 +1,13 @@
+{
+  "name": "VRAIDirector.Editor",
+  "rootNamespace": "VRAIDirector.Editor",
+  "references": ["Unity.XR.Management", "Unity.XR.Management.Editor"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": false,
+  "noEngineReferences": false,
+  "versionDefines": [
+    { "name": "com.unity.xr.management", "expression": "4.0.0", "define": "VRAID_XR_MANAGEMENT" }
+  ]
+}

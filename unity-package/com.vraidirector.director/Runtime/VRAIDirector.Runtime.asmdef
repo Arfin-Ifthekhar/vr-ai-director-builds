@@ -1,0 +1,10 @@
+{
+  "name": "VRAIDirector.Runtime",
+  "rootNamespace": "VRAIDirector.Runtime",
+  "references": [],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": false,
+  "noEngineReferences": false
+}
