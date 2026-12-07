@@ -1,0 +1,46 @@
+{
+  "blackout_intervals_s": [
+    [
+      22.0,
+      31.4
+    ],
+    [
+      63.0,
+      64.4
+    ]
+  ],
+  "per_camera": {
+    "LEFT_DIRECTOR": {
+      "frames": 70,
+      "dark_frac": 0.0144,
+      "sharpness": 0.0083,
+      "shift_px_s": 0.3436,
+      "diff_mean": 0.0146,
+      "visibility_proxy": 0.986
+    },
+    "PLAYER": {
+      "frames": 47,
+      "dark_frac": 0.677,
+      "sharpness": 0.0073,
+      "shift_px_s": 1.4917,
+      "diff_mean": 0.0039,
+      "visibility_proxy": 0.323
+    },
+    "RIGHT_DIRECTOR": {
+      "frames": 158,
+      "dark_frac": 0.0105,
+      "sharpness": 0.0075,
+      "shift_px_s": 0.1983,
+      "diff_mean": 0.0185,
+      "visibility_proxy": 0.99
+    },
+    "UNLABELLED": {
+      "frames": 7,
+      "dark_frac": 0.9937,
+      "sharpness": 0.0,
+      "shift_px_s": 2000.0,
+      "diff_mean": 0.0,
+      "visibility_proxy": 0.006
+    }
+  }
+}

@@ -1,0 +1,27 @@
+# Local tools and secrets — never commit
+.tools/
+.private/
+.env
+.dev.vars
+*.user
+.DS_Store
+
+# Build output and caches
+**/bin/
+**/obj/
+**/out/
+**/node_modules/
+**/.wrangler/
+**/TestResults/
+backend/dist/
+
+# Large or downloaded files (scripts fetch or rebuild them; see HANDOVER.md)
+artifacts/
+runtime/
+plugins/dependencies/
+plugins/artifacts/
+delivery-assets/release/
+
+# Change-ledger file snapshots (the ledgers themselves are kept)
+.features/originals-*/
+.features/*.originals/

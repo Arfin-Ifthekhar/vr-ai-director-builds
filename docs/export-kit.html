@@ -1,0 +1,527 @@
+<title>AutoDirector Export Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column under a sticky tab bar; the guide and three prompts are separate views. */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #17202a; --muted: #586472; --line: #dce1e7;
+  --accent: #2950c8; --accent-ink: #ffffff; --tally: #c4302a; --tally-bg: #fbecea; --code-bg: #edf0f4; --ok: #1f7a4d;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1318; --surface: #171c23; --ink: #e5e9ee; --muted: #9aa4b0; --line: #2a313b;
+  --accent: #86a4ff; --accent-ink: #0f1318; --tally: #ff7b6e; --tally-bg: #2d1b1a; --code-bg: #1d232b; --ok: #5fd39a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1318; --surface: #171c23; --ink: #e5e9ee; --muted: #9aa4b0; --line: #2a313b;
+  --accent: #86a4ff; --accent-ink: #0f1318; --tally: #ff7b6e; --tally-bg: #2d1b1a; --code-bg: #1d232b; --ok: #5fd39a; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 400 15.5px/1.6 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+a { color: var(--accent); overflow-wrap: anywhere; }
+code { font-family: var(--mono); font-size: .86em; background: var(--code-bg); padding: .08em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.bar-in { max-width: 760px; margin: 0 auto; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.bar-in::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 auto; padding: 13px 10px 11px; font: 600 14px var(--body); color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+.tab[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tab:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+main { max-width: 760px; margin: 0 auto; padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.view { display: flex; flex-direction: column; gap: 28px; }
+.eyebrow { font: 600 11.5px var(--body); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.lede h1 { font-size: clamp(28px, 7vw, 38px); margin-top: 6px; }
+.lede p { margin-top: 10px; color: var(--muted); max-width: 62ch; }
+.status { display: flex; gap: 10px; align-items: flex-start; background: var(--tally-bg); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.status::before { content: ""; flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: var(--tally); margin-top: 7px; }
+
+section h2 { font-size: 22px; }
+.sec { display: flex; flex-direction: column; gap: 12px; }
+.sec > p { max-width: 65ch; }
+
+.pipeline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 500 13px var(--body); }
+.pipeline span { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; }
+.pipeline i { color: var(--muted); font-style: normal; }
+
+.tree { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font: 13px/1.75 var(--mono); overflow-x: auto; }
+.tree div { white-space: nowrap; }
+.tree .c { color: var(--muted); font-family: var(--body); font-size: 13px; padding-left: 1.5em; white-space: normal; line-height: 1.4; margin-bottom: 6px; }
+
+.yes-no { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.yes-no > div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.yes-no h3 { font-size: 15px; margin-bottom: 6px; }
+.yes-no ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.yes h3 { color: var(--ok); } .no h3 { color: var(--tally); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; counter-reset: s; }
+ol.steps > li { counter-increment: s; position: relative; padding: 0 0 22px 44px; min-width: 0; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface); border: 1.5px solid var(--accent); color: var(--accent); font: 600 13px/25px var(--display); text-align: center; }
+ol.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 13.5px; top: 32px; bottom: 4px; width: 1.5px; background: var(--line); }
+ol.steps > li.you::before { border-color: var(--tally); color: var(--tally); }
+ol.steps h3 { font-size: 16.5px; margin-bottom: 4px; }
+ol.steps p { color: var(--ink); }
+ol.steps .who { display: inline-block; font: 600 11px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-left: 6px; vertical-align: 2px; }
+ol.steps li.you .who { color: var(--tally); }
+ol.steps li > * + * { margin-top: 8px; }
+
+.cmd { position: relative; background: var(--code-bg); border-radius: 8px; min-width: 0; }
+.cmd pre { margin: 0; padding: 12px 14px 44px; font: 12.5px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmd pre code { background: none; padding: 0; font-size: inherit; }
+.cmd .copy { position: absolute; right: 8px; bottom: 8px; }
+.cmd-label { font: 600 13px var(--body); margin-bottom: 4px; }
+
+button.copy { font: 600 13px var(--body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 7px; padding: 6px 12px; cursor: pointer; }
+button.copy:hover { border-color: var(--accent); }
+button.copy.big { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); padding: 12px 18px; font-size: 15px; width: 100%; }
+button.copy.done { border-color: var(--ok); color: var(--ok); background: var(--surface); }
+
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 600 12px var(--body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+td:first-child { min-width: 170px; }
+
+.gamehead { display: flex; flex-direction: column; gap: 12px; }
+.gamehead h2 { font-size: clamp(28px, 7vw, 36px); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 0; }
+.facts div { background: var(--surface); padding: 10px 12px; min-width: 0; }
+.facts dt { font: 600 11px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.note, .hint { font-size: 14px; color: var(--muted); }
+
+.prompt { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 8px; min-width: 0; }
+.prompt > * + * { margin-top: 10px; }
+.prompt h4 { font-size: 16.5px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+.prompt .li { display: flex; gap: 8px; min-width: 0; }
+.prompt .li.l1 { padding-left: 24px; margin-top: 4px; }
+.prompt .mk { flex: 0 0 auto; min-width: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.prompt .lt { min-width: 0; }
+.prompt .cont { display: block; margin-top: 6px; }
+.prompt pre.code { background: var(--code-bg); border-radius: 8px; padding: 12px 14px; font: 12px/1.55 var(--mono); overflow-x: auto; margin-bottom: 0; }
+.prompt pre.code code { background: none; padding: 0; font-size: inherit; }
+
+@media (prefers-reduced-motion: no-preference) { button.copy { transition: background .15s, border-color .15s; } }
+</style>
+
+<nav class="bar" aria-label="Sections">
+  <div class="bar-in">
+    <a class="tab" href="#guide" data-tab="guide">Guide</a>
+    <a class="tab" href="#firsthand" data-tab="firsthand">First Hand</a>
+    <a class="tab" href="#northstar" data-tab="northstar">North Star</a>
+    <a class="tab" href="#vgun" data-tab="vgun">VGun</a>
+  </div>
+</nav>
+
+<main>
+<section class="view" id="view-guide" data-view="guide">
+  <div class="lede">
+    <p class="eyebrow">VR AI Director · 0.3.1</p>
+    <h1>Export your AutoDirector games</h1>
+    <p>How First Hand, North Star and VGun go from your Unity projects into the VR AI Director game library, with the app controlling each game's four spectator cameras and streaming the program camera to YouTube.</p>
+  </div>
+  <p class="status">Not run yet. Nothing on this page has been tried on the Windows game PC. The link test and the app steps need the built games and the headset on Link.</p>
+
+  <div class="sec">
+    <h2>The format the app needs</h2>
+    <div class="pipeline" aria-label="Export pipeline">
+      <span>Unity project</span><i>→</i><span>Windows x86_64 build</span><i>→</i><span>package</span><i>→</i><span>GitHub release</span><i>→</i><span>Import manifest</span><i>→</i><span>Launch &amp; stream</span>
+    </div>
+    <div class="yes-no">
+      <div class="yes"><h3>Works</h3><ul>
+        <li>A 64-bit Windows Unity player folder: <code>Game.exe</code> next to <code>Game_Data</code></li>
+        <li>PC VR through OpenXR: Quest Link, Air Link or SteamVR</li>
+        <li>Mono or IL2CPP</li>
+        <li><code>VRAIDirectorLink.cs</code> compiled in</li>
+      </ul></div>
+      <div class="no"><h3>Refused</h3><ul>
+        <li>A Quest <code>.apk</code>. The app captures a Windows window, so Android builds can't be streamed.</li>
+        <li>32-bit (x86) builds</li>
+        <li>Builds without the link</li>
+      </ul></div>
+    </div>
+    <p>The Game Builder turns the build folder into this:</p>
+    <div class="tree">
+      <div>C:\VRAID\packages\firsthand\</div>
+      <div>├─ firsthand-win64.zip</div><div class="c">The whole build folder. This is what players download.</div>
+      <div>├─ build.json</div><div class="c">What was built: Unity version, Mono or IL2CPP, size and SHA-256.</div>
+      <div>└─ manifest.json</div><div class="c">The file you import into VR AI Director. Publishing fills in the download link.</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Steps for each game</h2>
+    <p>The prompts in the other tabs tell the Claude Code session on the game PC to do all of this. Steps marked <strong style="color:var(--tally)">You</strong> wait for you.</p>
+    <ol class="steps">
+      <li><h3>Add the link to the project</h3>
+        <p>Copy <code>VRAIDirectorLink.cs</code> from the Game Builder download (<code>AutoDirector-link</code> folder) into <code>Packages\com.capstone.autodirector\Runtime\Integration\</code>. No scene changes. Started on its own, the game behaves exactly as before; the link only wakes up when VR AI Director launches it.</p></li>
+      <li><h3>Turn on PC VR for Windows</h3>
+        <p><strong>Project Settings → XR Plug-in Management → Windows tab</strong>: enable OpenXR and add the Oculus Touch controller profile. These projects were set up for Quest, so the Windows tab is probably empty. Leave the Android tab alone.</p></li>
+      <li><h3>Build for Windows</h3>
+        <p><strong>File → Build Settings → Windows</strong>, Architecture <strong>x86_64</strong>, into an empty folder. From the command line:</p>
+        <div class="cmd"><pre><code>&quot;&lt;Unity editor&gt;\Unity.exe&quot; -batchmode -quit -projectPath &quot;&lt;project&gt;&quot; -buildTarget Win64 -buildWindows64Player &quot;C:\VRAID\builds\FirstHand\FirstHand.exe&quot; -logFile C:\VRAID\builds\firsthand-build.log</code></pre><button class="copy" type="button" data-copy="xr">Copy</button></div></li>
+      <li><h3>Test the link</h3>
+        <p>A short PowerShell script (in each prompt) starts the game the way the app does, connects to the director, locks the Orbit camera and checks the game reports it. The game window should show the program camera, not the headset mirror.</p></li>
+      <li><h3>Package</h3>
+        <p>Checks it's a 64-bit Windows Unity build with the link inside, then writes the ZIP, <code>build.json</code> and <code>manifest.json</code>.</p>
+        <div><p class="cmd-label">First Hand</p><div class="cmd"><pre><code>vraid-gamebuilder package &quot;C:\VRAID\builds\FirstHand&quot; --title &quot;First Hand&quot; --id firsthand --license MIT --source https://github.com/oculus-samples/Unity-FirstHand --out &quot;C:\VRAID\packages\firsthand&quot;</code></pre><button class="copy" type="button" data-copy="pkg-firsthand">Copy</button></div></div>
+        <div><p class="cmd-label">North Star</p><div class="cmd"><pre><code>vraid-gamebuilder package &quot;C:\VRAID\builds\NorthStar&quot; --title &quot;North Star&quot; --id northstar --license MIT --source https://github.com/oculus-samples/Unity-NorthStar --out &quot;C:\VRAID\packages\northstar&quot;</code></pre><button class="copy" type="button" data-copy="pkg-northstar">Copy</button></div></div>
+        <div><p class="cmd-label">VGun · licence still to check</p><div class="cmd"><pre><code>vraid-gamebuilder package &quot;C:\VRAID\builds\VGun&quot; --title &quot;VGun&quot; --id vgun --license Own --out &quot;C:\VRAID\packages\vgun&quot;</code></pre><button class="copy" type="button" data-copy="pkg-vgun">Copy</button></div>
+          <p class="hint">Use <code>--license Own</code> only if you made all of VGun yourself. If it's based on someone else's project, use its licence and add <code>--source</code> with its GitHub link.</p></div></li>
+      <li class="you"><h3>Publish <span class="who">You say yes</span></h3>
+        <p>Uploads the ZIP as a <strong>public</strong> GitHub release and fills in <code>manifest.json</code>. The agent shows you the size, licence and source first. You run <code>gh auth login</code> yourself if it asks.</p>
+        <div class="cmd"><pre><code>vraid-gamebuilder publish &quot;C:\VRAID\packages\firsthand&quot;</code></pre><button class="copy" type="button" data-copy="publish">Copy</button></div></li>
+      <li class="you"><h3>Import into the app <span class="who">You log in</span></h3>
+        <p>In VR AI Director: <strong>Settings → Developer access</strong> (you type the developer login), <strong>Import manifest</strong>, pick <code>manifest.json</code>. The game shows up in the <strong>Game library</strong> as Unverified. Then <strong>Download and set up → Install test build → Launch</strong>. Studio should show the program camera, and the <strong>AI director</strong> page should lock Wide / Follow / Orbit / CloseUp.</p></li>
+      <li class="you"><h3>Go live and mark Supported <span class="who">Only you</span></h3>
+        <p>After testing with the headset: <strong>Broadcast → Stream key</strong>, go live, then mark the game <strong>Supported</strong> under Developer access so every user can install it. Publishing a newer build puts the game back to Unverified.</p></li>
+    </ol>
+  </div>
+
+  <div class="sec">
+    <h2>If packaging stops</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Message</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>That is a Quest (Android) build</td><td>Switch the build target to Windows, x86_64, and package that folder.</td></tr>
+        <tr><td>Is not a 64-bit Windows program</td><td>Set Architecture to x86_64 and build again.</td></tr>
+        <tr><td>No Unity Windows build found here</td><td>Point it at the folder that holds <code>Game.exe</code> and <code>Game_Data</code>.</td></tr>
+        <tr><td>More than one game in this folder</td><td>Add <code>--exe Name.exe</code>, or build into an empty folder.</td></tr>
+        <tr><td>Does not contain the VR AI Director link</td><td>The link file isn't compiled in. Check it's in the package's <code>Runtime\Integration</code> folder and the project compiles, then build again.</td></tr>
+        <tr><td>Give the game's licence with --license</td><td>Use the project's open-source licence (MIT, Apache-2.0…) or <code>Own</code>.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="sec">
+    <h2>Running the prompts</h2>
+    <p>Paste each prompt into the Claude Code session that built that game, one game at a time: the computer-use steps share one screen and one VR AI Director app. The agents never type your passwords, tokens or stream key, never go live and never mark a game Supported. Each one reports what it actually tested and what it couldn't.</p>
+  </div>
+</section>
+
+
+<section class="view" id="view-firsthand" data-view="firsthand" hidden>
+  <div class="gamehead">
+    <p class="eyebrow">Prompt for the game PC</p>
+    <h2>First Hand</h2>
+    <dl class="facts">
+      <div><dt>Library id</dt><dd><code>firsthand</code></dd></div>
+      <div><dt>Build folder</dt><dd><code>C:\VRAID\builds\FirstHand</code></dd></div>
+      <div><dt>Licence</dt><dd>MIT</dd></div>
+      <div><dt>Source</dt><dd>oculus-samples/Unity-FirstHand</dd></div>
+    </dl>
+    <p class="note">Quest sample built on Meta&#x27;s Interaction SDK. The Windows XR settings will probably need setting up.</p>
+    <button class="copy big" type="button" data-copy="prompt-firsthand">Copy the whole prompt</button>
+    <p class="hint">Paste it into the Claude Code session that built First Hand. Run one game at a time.</p>
+  </div>
+  <article class="prompt"><p>You are working on the Unity project for <strong>First Hand</strong> on this Windows PC. You built it earlier with the AutoDirector package (four spectator cameras plus an automatic director, package <code>com.capstone.autodirector</code>). Your goal: make this game a working entry in the <strong>VR AI Director</strong> desktop app&#x27;s Game Library. When VR AI Director launches it, the app should control the game&#x27;s AutoDirector and stream its program camera.</p>
+<p>Use the command line where you can. Use computer use when a step only works in a GUI: the Unity Editor, the VR AI Director app, or a sign-in page. Other Claude sessions on this PC are doing the same for other games and share this screen. Before any computer-use step, make sure no other session is using the screen; if one is, wait. Never type passwords, tokens or stream keys yourself: when a sign-in is needed, ask me to do it and wait.</p>
+<h4>Game details</h4>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">Title: <strong>First Hand</strong></div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">Library id: <code>firsthand</code></div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">Source: <a href="https://github.com/oculus-samples/Unity-FirstHand" target="_blank" rel="noopener">https://github.com/oculus-samples/Unity-FirstHand</a> (MIT licence)</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">It was made for Quest (Android) with Meta&#x27;s Interaction SDK and <code>OVRCameraRig</code>. Expect the Windows/Standalone XR settings to need setting up (step 3).</div></div>
+<h4>1. Get the tools</h4>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">Download <a href="https://download.vr-ai-director.workers.dev/downloads/VR-AI-Director-GameBuilder-win-x64.zip" target="_blank" rel="noopener">https://download.vr-ai-director.workers.dev/downloads/VR-AI-Director-GameBuilder-win-x64.zip</a> into a new empty folder, such as <code>C:\VRAID\tools</code>, and unzip it. It contains:</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>vraid-gamebuilder.exe</code>, which packages and publishes builds;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>AutoDirector-link\VRAIDirectorLink.cs</code>.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Make sure VR AI Director <strong>0.3.1 or newer</strong> is installed. If it isn&#x27;t, install it from <a href="https://download.vr-ai-director.workers.dev." target="_blank" rel="noopener">https://download.vr-ai-director.workers.dev.</a> Windows SmartScreen may warn because it&#x27;s an unsigned testing build; ask me to click &quot;More info → Run anyway&quot;.</div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">Run <code>vraid-gamebuilder.exe doctor</code> and report anything it lists as missing.</div></div>
+<h4>2. Add the VR AI Director link to the project</h4>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">Find where this project&#x27;s AutoDirector package lives. It&#x27;s usually <code>Packages\com.capstone.autodirector\</code>. If <code>Packages\manifest.json</code> points to it with a <code>file:</code> path, that shared folder is the one to change.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Copy <code>VRAIDirectorLink.cs</code> to <code>&lt;package&gt;\Runtime\Integration\VRAIDirectorLink.cs</code>. Don&#x27;t change any other AutoDirector file and don&#x27;t edit any scene.</div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">The link uses these members. Check they exist in this project&#x27;s copy:</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>AutoDirectorController</code>: <code>rig</code>, <code>minShotSeconds</code>, <code>smoothingSeconds</code>, <code>Live</code>, <code>AutoMode</code>, <code>ForceShot(ShotKind)</code>, <code>SetAuto(bool)</code>, and a private field <code>_switcher</code>;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>CameraRig</code>: <code>programWidth</code>, <code>programHeight</code>, <code>ProgramTexture</code>, <code>EffectiveProgramHz</code>;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>ProgramOutput</code>: <code>rig</code>, <code>targetDisplay</code>;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>SwitchController</code>: <code>MinShotSeconds</code>, <code>SmoothingSeconds</code>;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>ShotKind</code>: Wide, Follow, Orbit, CloseUp.<span class="cont">If something was renamed in this copy, adjust <strong>only</strong> <code>VRAIDirectorLink.cs</code> to match, and tell me what you changed.</span></div></div>
+<div class="li l0 num"><span class="mk">4.</span><div class="lt">Open the project in Unity (or run it in batch mode) and confirm the scripts compile without errors.</div></div>
+<h4>3. Build for Windows PC VR</h4>
+<p>The app captures a Windows window, so the game must run as a <strong>Windows PC VR</strong> game through Quest Link, Air Link or SteamVR. A Quest APK can&#x27;t be used.</p>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">In <strong>Project Settings → XR Plug-in Management</strong>, open the <strong>Windows / Standalone</strong> tab and enable <strong>OpenXR</strong> (or the Oculus plugin if the project already uses it there). Under <strong>OpenXR → Interaction Profiles</strong>, add the Meta Quest / Oculus Touch controller profile. The project may only have Android set up, so check this carefully, and keep the Android settings as they are.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Build with <strong>File → Build Settings → Windows, Architecture x86_64</strong>, using the scenes already in Build Settings. Build into an empty folder: <code>C:\VRAID\builds\FirstHand</code>. From the command line:<span class="cont"><code>&quot;&lt;Unity editor&gt;\Unity.exe&quot; -batchmode -quit -projectPath &quot;&lt;project&gt;&quot; -buildTarget Win64 -buildWindows64Player &quot;C:\VRAID\builds\FirstHand\FirstHand.exe&quot; -logFile C:\VRAID\builds\firsthand-build.log</code></span><span class="cont">If the build fails, read the log, fix the cause and build again.</span></div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">Start the built game once on its own to check that it opens. With the headset on Link it should show the VR view as usual.</div></div>
+<h4>4. Test the link before packaging</h4>
+<p>Run this in PowerShell. Fix the game path if the exe name differs. With the headset connected over Link it should print a <code>hello_ack</code> with <code>&quot;accepted&quot;:true</code>, then telemetry lines with <code>&quot;Ready&quot;:true</code> and a <code>&quot;Shot&quot;</code> of Wide, Follow, Orbit or CloseUp.</p>
+<pre class="code"><code>$exe   = &quot;C:\VRAID\builds\FirstHand\FirstHand.exe&quot;
+$pipe  = &quot;vraid-test-&quot; + [guid]::NewGuid().ToString(&quot;N&quot;)
+$token = -join ((1..64) | ForEach-Object { &#x27;{0:x}&#x27; -f (Get-Random -Maximum 16) })
+$env:VRAIDETECTOR_PIPE = $pipe; $env:VRAIDETECTOR_TOKEN = $token; $env:VRAIDETECTOR_ADAPTER = &quot;firsthand&quot;
+$game = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+$client = New-Object System.IO.Pipes.NamedPipeClientStream(&quot;.&quot;, $pipe, [System.IO.Pipes.PipeDirection]::InOut)
+$client.Connect(60000)
+$writer = New-Object System.IO.StreamWriter($client); $writer.AutoFlush = $true
+$reader = New-Object System.IO.StreamReader($client)
+$writer.WriteLine((@{ type = &quot;hello&quot;; token = $token } | ConvertTo-Json -Compress))
+$reader.ReadLine()                                   # expect {&quot;type&quot;:&quot;hello_ack&quot;,&quot;accepted&quot;:true}
+1..5 | ForEach-Object { $reader.ReadLine() }        # telemetry
+$writer.WriteLine(&#x27;{&quot;type&quot;:&quot;command&quot;,&quot;kind&quot;:&quot;LockShot&quot;,&quot;value&quot;:&quot;Orbit&quot;}&#x27;)
+$deadline = (Get-Date).AddSeconds(10)              # skip older telemetry until the locked camera shows up
+do { $line = $reader.ReadLine() } until ($line -match &#x27;&quot;Shot&quot;:&quot;Orbit&quot;&#x27; -or (Get-Date) -gt $deadline)
+$line                                                # expect &quot;Shot&quot;:&quot;Orbit&quot; and &quot;Warning&quot;:&quot;Manual camera&quot;
+$writer.WriteLine(&#x27;{&quot;type&quot;:&quot;command&quot;,&quot;kind&quot;:&quot;Automatic&quot;}&#x27;)
+$client.Dispose(); Stop-Process -Id $game.Id</code></pre>
+<p>While it runs, the game&#x27;s desktop window should show AutoDirector&#x27;s program camera, not the headset mirror. Take a screenshot to confirm. If the pipe never connects or the program camera doesn&#x27;t show, fix it (usually the link file isn&#x27;t compiled in, or the scene has no AutoDirectorController) and build again.</p>
+<h4>5. Package</h4>
+<pre class="code"><code>C:\VRAID\tools\VR-AI-Director-GameBuilder-win-x64\vraid-gamebuilder.exe package &quot;C:\VRAID\builds\FirstHand&quot; --title &quot;First Hand&quot; --id firsthand --license MIT --source https://github.com/oculus-samples/Unity-FirstHand --out &quot;C:\VRAID\packages\firsthand&quot;</code></pre>
+<p>It stops if the build isn&#x27;t 64-bit Windows, is missing the link, or has no Unity player. Fix whatever it reports.</p>
+<h4>6. Publish (ask me first)</h4>
+<p>Publishing uploads the build as a <strong>public</strong> GitHub release in <code>VR-AI-Director-hub/vr-ai-director-builds</code>.</p>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">Show me the package summary: size, licence and source.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Wait for my &quot;yes&quot;. First Hand is MIT-licensed, so a public build is allowed.</div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">Check <code>gh auth status</code>. If it isn&#x27;t signed in to an account that can write to that repository, ask me to run <code>gh auth login</code> and wait.</div></div>
+<div class="li l0 num"><span class="mk">4.</span><div class="lt">Run:<span class="cont"><code>vraid-gamebuilder.exe publish &quot;C:\VRAID\packages\firsthand&quot;</code></span></div></div>
+<h4>7. Add it to the app and check streaming (computer use)</h4>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">Open VR AI Director. Go to <strong>Settings → Developer access</strong>. Ask me to type the developer username and password myself, and wait.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Choose <strong>Import manifest</strong>, pick <code>C:\VRAID\packages\firsthand\manifest.json</code> and confirm. The game appears in the <strong>Game library</strong> as Unverified.</div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">In the Game library, select <strong>First Hand</strong>, then choose <strong>Download and set up</strong> and confirm the <strong>Install test build</strong> dialog. Once it&#x27;s ready, choose <strong>Launch</strong>.</div></div>
+<div class="li l0 num"><span class="mk">4.</span><div class="lt">Check that the app connects. <strong>Studio</strong> should show the game&#x27;s program camera in the preview, and the <strong>AI director</strong> page should show the live camera changing. Locking Wide / Follow / Orbit / CloseUp there should switch the game&#x27;s camera, and <strong>Return to automatic</strong> should hand control back.</div></div>
+<div class="li l0 num"><span class="mk">5.</span><div class="lt">Don&#x27;t go live on YouTube and don&#x27;t mark the game Supported. I&#x27;ll do both after testing with the headset.</div></div>
+<h4>Report back</h4>
+<p>Tell me:</p>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">what you changed in the project;</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">the build folder and its size;</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">the results of the step 4 pipe test (paste the ack line and two telemetry lines);</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">whether it was published and imported;</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">what you saw in the app in step 7;</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">anything that didn&#x27;t work, with the error text.</div></div>
+<p>Say clearly which checks you actually ran and which you couldn&#x27;t.</p></article>
+  <button class="copy big" type="button" data-copy="prompt-firsthand">Copy the whole prompt</button>
+</section>
+
+<section class="view" id="view-northstar" data-view="northstar" hidden>
+  <div class="gamehead">
+    <p class="eyebrow">Prompt for the game PC</p>
+    <h2>North Star</h2>
+    <dl class="facts">
+      <div><dt>Library id</dt><dd><code>northstar</code></dd></div>
+      <div><dt>Build folder</dt><dd><code>C:\VRAID\builds\NorthStar</code></dd></div>
+      <div><dt>Licence</dt><dd>MIT</dd></div>
+      <div><dt>Source</dt><dd>oculus-samples/Unity-NorthStar</dd></div>
+    </dl>
+    <p class="note">Large URP project with Git LFS assets. Expect a long first build.</p>
+    <button class="copy big" type="button" data-copy="prompt-northstar">Copy the whole prompt</button>
+    <p class="hint">Paste it into the Claude Code session that built North Star. Run one game at a time.</p>
+  </div>
+  <article class="prompt"><p>You are working on the Unity project for <strong>North Star</strong> on this Windows PC. You built it earlier with the AutoDirector package (four spectator cameras plus an automatic director, package <code>com.capstone.autodirector</code>). Your goal: make this game a working entry in the <strong>VR AI Director</strong> desktop app&#x27;s Game Library. When VR AI Director launches it, the app should control the game&#x27;s AutoDirector and stream its program camera.</p>
+<p>Use the command line where you can. Use computer use when a step only works in a GUI: the Unity Editor, the VR AI Director app, or a sign-in page. Other Claude sessions on this PC are doing the same for other games and share this screen. Before any computer-use step, make sure no other session is using the screen; if one is, wait. Never type passwords, tokens or stream keys yourself: when a sign-in is needed, ask me to do it and wait.</p>
+<h4>Game details</h4>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">Title: <strong>North Star</strong></div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">Library id: <code>northstar</code></div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">Source: <a href="https://github.com/oculus-samples/Unity-NorthStar" target="_blank" rel="noopener">https://github.com/oculus-samples/Unity-NorthStar</a> (MIT licence)</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">A large URP project made for Quest 3, with assets in Git LFS. The project may use the AutoDirector <code>NorthStarAdapter</code> sample; keep it. Expect the Windows/Standalone XR settings to need setting up (step 3), and allow a long first build.</div></div>
+<h4>1. Get the tools</h4>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">Download <a href="https://download.vr-ai-director.workers.dev/downloads/VR-AI-Director-GameBuilder-win-x64.zip" target="_blank" rel="noopener">https://download.vr-ai-director.workers.dev/downloads/VR-AI-Director-GameBuilder-win-x64.zip</a> into a new empty folder, such as <code>C:\VRAID\tools</code>, and unzip it. It contains:</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>vraid-gamebuilder.exe</code>, which packages and publishes builds;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>AutoDirector-link\VRAIDirectorLink.cs</code>.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Make sure VR AI Director <strong>0.3.1 or newer</strong> is installed. If it isn&#x27;t, install it from <a href="https://download.vr-ai-director.workers.dev." target="_blank" rel="noopener">https://download.vr-ai-director.workers.dev.</a> Windows SmartScreen may warn because it&#x27;s an unsigned testing build; ask me to click &quot;More info → Run anyway&quot;.</div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">Run <code>vraid-gamebuilder.exe doctor</code> and report anything it lists as missing.</div></div>
+<h4>2. Add the VR AI Director link to the project</h4>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">Find where this project&#x27;s AutoDirector package lives. It&#x27;s usually <code>Packages\com.capstone.autodirector\</code>. If <code>Packages\manifest.json</code> points to it with a <code>file:</code> path, that shared folder is the one to change.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Copy <code>VRAIDirectorLink.cs</code> to <code>&lt;package&gt;\Runtime\Integration\VRAIDirectorLink.cs</code>. Don&#x27;t change any other AutoDirector file and don&#x27;t edit any scene.</div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">The link uses these members. Check they exist in this project&#x27;s copy:</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>AutoDirectorController</code>: <code>rig</code>, <code>minShotSeconds</code>, <code>smoothingSeconds</code>, <code>Live</code>, <code>AutoMode</code>, <code>ForceShot(ShotKind)</code>, <code>SetAuto(bool)</code>, and a private field <code>_switcher</code>;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>CameraRig</code>: <code>programWidth</code>, <code>programHeight</code>, <code>ProgramTexture</code>, <code>EffectiveProgramHz</code>;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>ProgramOutput</code>: <code>rig</code>, <code>targetDisplay</code>;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>SwitchController</code>: <code>MinShotSeconds</code>, <code>SmoothingSeconds</code>;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>ShotKind</code>: Wide, Follow, Orbit, CloseUp.<span class="cont">If something was renamed in this copy, adjust <strong>only</strong> <code>VRAIDirectorLink.cs</code> to match, and tell me what you changed.</span></div></div>
+<div class="li l0 num"><span class="mk">4.</span><div class="lt">Open the project in Unity (or run it in batch mode) and confirm the scripts compile without errors.</div></div>
+<h4>3. Build for Windows PC VR</h4>
+<p>The app captures a Windows window, so the game must run as a <strong>Windows PC VR</strong> game through Quest Link, Air Link or SteamVR. A Quest APK can&#x27;t be used.</p>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">In <strong>Project Settings → XR Plug-in Management</strong>, open the <strong>Windows / Standalone</strong> tab and enable <strong>OpenXR</strong> (or the Oculus plugin if the project already uses it there). Under <strong>OpenXR → Interaction Profiles</strong>, add the Meta Quest / Oculus Touch controller profile. The project may only have Android set up, so check this carefully, and keep the Android settings as they are.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Build with <strong>File → Build Settings → Windows, Architecture x86_64</strong>, using the scenes already in Build Settings. Build into an empty folder: <code>C:\VRAID\builds\NorthStar</code>. From the command line:<span class="cont"><code>&quot;&lt;Unity editor&gt;\Unity.exe&quot; -batchmode -quit -projectPath &quot;&lt;project&gt;&quot; -buildTarget Win64 -buildWindows64Player &quot;C:\VRAID\builds\NorthStar\NorthStar.exe&quot; -logFile C:\VRAID\builds\northstar-build.log</code></span><span class="cont">If the build fails, read the log, fix the cause and build again.</span></div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">Start the built game once on its own to check that it opens. With the headset on Link it should show the VR view as usual.</div></div>
+<h4>4. Test the link before packaging</h4>
+<p>Run this in PowerShell. Fix the game path if the exe name differs. With the headset connected over Link it should print a <code>hello_ack</code> with <code>&quot;accepted&quot;:true</code>, then telemetry lines with <code>&quot;Ready&quot;:true</code> and a <code>&quot;Shot&quot;</code> of Wide, Follow, Orbit or CloseUp.</p>
+<pre class="code"><code>$exe   = &quot;C:\VRAID\builds\NorthStar\NorthStar.exe&quot;
+$pipe  = &quot;vraid-test-&quot; + [guid]::NewGuid().ToString(&quot;N&quot;)
+$token = -join ((1..64) | ForEach-Object { &#x27;{0:x}&#x27; -f (Get-Random -Maximum 16) })
+$env:VRAIDETECTOR_PIPE = $pipe; $env:VRAIDETECTOR_TOKEN = $token; $env:VRAIDETECTOR_ADAPTER = &quot;northstar&quot;
+$game = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+$client = New-Object System.IO.Pipes.NamedPipeClientStream(&quot;.&quot;, $pipe, [System.IO.Pipes.PipeDirection]::InOut)
+$client.Connect(60000)
+$writer = New-Object System.IO.StreamWriter($client); $writer.AutoFlush = $true
+$reader = New-Object System.IO.StreamReader($client)
+$writer.WriteLine((@{ type = &quot;hello&quot;; token = $token } | ConvertTo-Json -Compress))
+$reader.ReadLine()                                   # expect {&quot;type&quot;:&quot;hello_ack&quot;,&quot;accepted&quot;:true}
+1..5 | ForEach-Object { $reader.ReadLine() }        # telemetry
+$writer.WriteLine(&#x27;{&quot;type&quot;:&quot;command&quot;,&quot;kind&quot;:&quot;LockShot&quot;,&quot;value&quot;:&quot;Orbit&quot;}&#x27;)
+$deadline = (Get-Date).AddSeconds(10)              # skip older telemetry until the locked camera shows up
+do { $line = $reader.ReadLine() } until ($line -match &#x27;&quot;Shot&quot;:&quot;Orbit&quot;&#x27; -or (Get-Date) -gt $deadline)
+$line                                                # expect &quot;Shot&quot;:&quot;Orbit&quot; and &quot;Warning&quot;:&quot;Manual camera&quot;
+$writer.WriteLine(&#x27;{&quot;type&quot;:&quot;command&quot;,&quot;kind&quot;:&quot;Automatic&quot;}&#x27;)
+$client.Dispose(); Stop-Process -Id $game.Id</code></pre>
+<p>While it runs, the game&#x27;s desktop window should show AutoDirector&#x27;s program camera, not the headset mirror. Take a screenshot to confirm. If the pipe never connects or the program camera doesn&#x27;t show, fix it (usually the link file isn&#x27;t compiled in, or the scene has no AutoDirectorController) and build again.</p>
+<h4>5. Package</h4>
+<pre class="code"><code>C:\VRAID\tools\VR-AI-Director-GameBuilder-win-x64\vraid-gamebuilder.exe package &quot;C:\VRAID\builds\NorthStar&quot; --title &quot;North Star&quot; --id northstar --license MIT --source https://github.com/oculus-samples/Unity-NorthStar --out &quot;C:\VRAID\packages\northstar&quot;</code></pre>
+<p>It stops if the build isn&#x27;t 64-bit Windows, is missing the link, or has no Unity player. Fix whatever it reports.</p>
+<h4>6. Publish (ask me first)</h4>
+<p>Publishing uploads the build as a <strong>public</strong> GitHub release in <code>VR-AI-Director-hub/vr-ai-director-builds</code>.</p>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">Show me the package summary: size, licence and source.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Wait for my &quot;yes&quot;. North Star is MIT-licensed, so a public build is allowed.</div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">Check <code>gh auth status</code>. If it isn&#x27;t signed in to an account that can write to that repository, ask me to run <code>gh auth login</code> and wait.</div></div>
+<div class="li l0 num"><span class="mk">4.</span><div class="lt">Run:<span class="cont"><code>vraid-gamebuilder.exe publish &quot;C:\VRAID\packages\northstar&quot;</code></span></div></div>
+<h4>7. Add it to the app and check streaming (computer use)</h4>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">Open VR AI Director. Go to <strong>Settings → Developer access</strong>. Ask me to type the developer username and password myself, and wait.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Choose <strong>Import manifest</strong>, pick <code>C:\VRAID\packages\northstar\manifest.json</code> and confirm. The game appears in the <strong>Game library</strong> as Unverified.</div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">In the Game library, select <strong>North Star</strong>, then choose <strong>Download and set up</strong> and confirm the <strong>Install test build</strong> dialog. Once it&#x27;s ready, choose <strong>Launch</strong>.</div></div>
+<div class="li l0 num"><span class="mk">4.</span><div class="lt">Check that the app connects. <strong>Studio</strong> should show the game&#x27;s program camera in the preview, and the <strong>AI director</strong> page should show the live camera changing. Locking Wide / Follow / Orbit / CloseUp there should switch the game&#x27;s camera, and <strong>Return to automatic</strong> should hand control back.</div></div>
+<div class="li l0 num"><span class="mk">5.</span><div class="lt">Don&#x27;t go live on YouTube and don&#x27;t mark the game Supported. I&#x27;ll do both after testing with the headset.</div></div>
+<h4>Report back</h4>
+<p>Tell me:</p>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">what you changed in the project;</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">the build folder and its size;</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">the results of the step 4 pipe test (paste the ack line and two telemetry lines);</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">whether it was published and imported;</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">what you saw in the app in step 7;</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">anything that didn&#x27;t work, with the error text.</div></div>
+<p>Say clearly which checks you actually ran and which you couldn&#x27;t.</p></article>
+  <button class="copy big" type="button" data-copy="prompt-northstar">Copy the whole prompt</button>
+</section>
+
+<section class="view" id="view-vgun" data-view="vgun" hidden>
+  <div class="gamehead">
+    <p class="eyebrow">Prompt for the game PC</p>
+    <h2>VGun</h2>
+    <dl class="facts">
+      <div><dt>Library id</dt><dd><code>vgun</code></dd></div>
+      <div><dt>Build folder</dt><dd><code>C:\VRAID\builds\VGun</code></dd></div>
+      <div><dt>Licence</dt><dd>Check first</dd></div>
+      <div><dt>Source</dt><dd>Unknown yet</dd></div>
+    </dl>
+    <p class="note">The agent finds the licence first and stops before publishing if it&#x27;s unclear.</p>
+    <button class="copy big" type="button" data-copy="prompt-vgun">Copy the whole prompt</button>
+    <p class="hint">Paste it into the Claude Code session that built VGun. Run one game at a time.</p>
+  </div>
+  <article class="prompt"><p>You are working on the Unity project for <strong>VGun</strong> on this Windows PC. You built it earlier with the AutoDirector package (four spectator cameras plus an automatic director, package <code>com.capstone.autodirector</code>). Your goal: make this game a working entry in the <strong>VR AI Director</strong> desktop app&#x27;s Game Library. When VR AI Director launches it, the app should control the game&#x27;s AutoDirector and stream its program camera.</p>
+<p>Use the command line where you can. Use computer use when a step only works in a GUI: the Unity Editor, the VR AI Director app, or a sign-in page. Other Claude sessions on this PC are doing the same for other games and share this screen. Before any computer-use step, make sure no other session is using the screen; if one is, wait. Never type passwords, tokens or stream keys yourself: when a sign-in is needed, ask me to do it and wait.</p>
+<h4>Game details</h4>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">Title: <strong>VGun</strong></div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">Library id: <code>vgun</code></div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">Source and licence: <strong>find them first.</strong> Check the project&#x27;s git remote (<code>git remote -v</code>), its LICENSE file and its README.</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt">If it comes from a GitHub project with an open-source licence (MIT, Apache-2.0, BSD, GPL…), use that licence and <code>--source</code> link in step 5.</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt">If I made all of it myself, use <code>--license Own</code> and leave out <code>--source</code>.</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt">If the licence doesn&#x27;t allow redistribution, or you can&#x27;t tell, stop before step 6 and ask me.</div></div>
+<h4>1. Get the tools</h4>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">Download <a href="https://download.vr-ai-director.workers.dev/downloads/VR-AI-Director-GameBuilder-win-x64.zip" target="_blank" rel="noopener">https://download.vr-ai-director.workers.dev/downloads/VR-AI-Director-GameBuilder-win-x64.zip</a> into a new empty folder, such as <code>C:\VRAID\tools</code>, and unzip it. It contains:</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>vraid-gamebuilder.exe</code>, which packages and publishes builds;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>AutoDirector-link\VRAIDirectorLink.cs</code>.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Make sure VR AI Director <strong>0.3.1 or newer</strong> is installed. If it isn&#x27;t, install it from <a href="https://download.vr-ai-director.workers.dev." target="_blank" rel="noopener">https://download.vr-ai-director.workers.dev.</a> Windows SmartScreen may warn because it&#x27;s an unsigned testing build; ask me to click &quot;More info → Run anyway&quot;.</div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">Run <code>vraid-gamebuilder.exe doctor</code> and report anything it lists as missing.</div></div>
+<h4>2. Add the VR AI Director link to the project</h4>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">Find where this project&#x27;s AutoDirector package lives. It&#x27;s usually <code>Packages\com.capstone.autodirector\</code>. If <code>Packages\manifest.json</code> points to it with a <code>file:</code> path, that shared folder is the one to change.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Copy <code>VRAIDirectorLink.cs</code> to <code>&lt;package&gt;\Runtime\Integration\VRAIDirectorLink.cs</code>. Don&#x27;t change any other AutoDirector file and don&#x27;t edit any scene.</div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">The link uses these members. Check they exist in this project&#x27;s copy:</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>AutoDirectorController</code>: <code>rig</code>, <code>minShotSeconds</code>, <code>smoothingSeconds</code>, <code>Live</code>, <code>AutoMode</code>, <code>ForceShot(ShotKind)</code>, <code>SetAuto(bool)</code>, and a private field <code>_switcher</code>;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>CameraRig</code>: <code>programWidth</code>, <code>programHeight</code>, <code>ProgramTexture</code>, <code>EffectiveProgramHz</code>;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>ProgramOutput</code>: <code>rig</code>, <code>targetDisplay</code>;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>SwitchController</code>: <code>MinShotSeconds</code>, <code>SmoothingSeconds</code>;</div></div>
+<div class="li l1 dot"><span class="mk">•</span><div class="lt"><code>ShotKind</code>: Wide, Follow, Orbit, CloseUp.<span class="cont">If something was renamed in this copy, adjust <strong>only</strong> <code>VRAIDirectorLink.cs</code> to match, and tell me what you changed.</span></div></div>
+<div class="li l0 num"><span class="mk">4.</span><div class="lt">Open the project in Unity (or run it in batch mode) and confirm the scripts compile without errors.</div></div>
+<h4>3. Build for Windows PC VR</h4>
+<p>The app captures a Windows window, so the game must run as a <strong>Windows PC VR</strong> game through Quest Link, Air Link or SteamVR. A Quest APK can&#x27;t be used.</p>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">In <strong>Project Settings → XR Plug-in Management</strong>, open the <strong>Windows / Standalone</strong> tab and enable <strong>OpenXR</strong> (or the Oculus plugin if the project already uses it there). Under <strong>OpenXR → Interaction Profiles</strong>, add the Meta Quest / Oculus Touch controller profile. The project may only have Android set up, so check this carefully, and keep the Android settings as they are.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Build with <strong>File → Build Settings → Windows, Architecture x86_64</strong>, using the scenes already in Build Settings. Build into an empty folder: <code>C:\VRAID\builds\VGun</code>. From the command line:<span class="cont"><code>&quot;&lt;Unity editor&gt;\Unity.exe&quot; -batchmode -quit -projectPath &quot;&lt;project&gt;&quot; -buildTarget Win64 -buildWindows64Player &quot;C:\VRAID\builds\VGun\VGun.exe&quot; -logFile C:\VRAID\builds\vgun-build.log</code></span><span class="cont">If the build fails, read the log, fix the cause and build again.</span></div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">Start the built game once on its own to check that it opens. With the headset on Link it should show the VR view as usual.</div></div>
+<h4>4. Test the link before packaging</h4>
+<p>Run this in PowerShell. Fix the game path if the exe name differs. With the headset connected over Link it should print a <code>hello_ack</code> with <code>&quot;accepted&quot;:true</code>, then telemetry lines with <code>&quot;Ready&quot;:true</code> and a <code>&quot;Shot&quot;</code> of Wide, Follow, Orbit or CloseUp.</p>
+<pre class="code"><code>$exe   = &quot;C:\VRAID\builds\VGun\VGun.exe&quot;
+$pipe  = &quot;vraid-test-&quot; + [guid]::NewGuid().ToString(&quot;N&quot;)
+$token = -join ((1..64) | ForEach-Object { &#x27;{0:x}&#x27; -f (Get-Random -Maximum 16) })
+$env:VRAIDETECTOR_PIPE = $pipe; $env:VRAIDETECTOR_TOKEN = $token; $env:VRAIDETECTOR_ADAPTER = &quot;vgun&quot;
+$game = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+$client = New-Object System.IO.Pipes.NamedPipeClientStream(&quot;.&quot;, $pipe, [System.IO.Pipes.PipeDirection]::InOut)
+$client.Connect(60000)
+$writer = New-Object System.IO.StreamWriter($client); $writer.AutoFlush = $true
+$reader = New-Object System.IO.StreamReader($client)
+$writer.WriteLine((@{ type = &quot;hello&quot;; token = $token } | ConvertTo-Json -Compress))
+$reader.ReadLine()                                   # expect {&quot;type&quot;:&quot;hello_ack&quot;,&quot;accepted&quot;:true}
+1..5 | ForEach-Object { $reader.ReadLine() }        # telemetry
+$writer.WriteLine(&#x27;{&quot;type&quot;:&quot;command&quot;,&quot;kind&quot;:&quot;LockShot&quot;,&quot;value&quot;:&quot;Orbit&quot;}&#x27;)
+$deadline = (Get-Date).AddSeconds(10)              # skip older telemetry until the locked camera shows up
+do { $line = $reader.ReadLine() } until ($line -match &#x27;&quot;Shot&quot;:&quot;Orbit&quot;&#x27; -or (Get-Date) -gt $deadline)
+$line                                                # expect &quot;Shot&quot;:&quot;Orbit&quot; and &quot;Warning&quot;:&quot;Manual camera&quot;
+$writer.WriteLine(&#x27;{&quot;type&quot;:&quot;command&quot;,&quot;kind&quot;:&quot;Automatic&quot;}&#x27;)
+$client.Dispose(); Stop-Process -Id $game.Id</code></pre>
+<p>While it runs, the game&#x27;s desktop window should show AutoDirector&#x27;s program camera, not the headset mirror. Take a screenshot to confirm. If the pipe never connects or the program camera doesn&#x27;t show, fix it (usually the link file isn&#x27;t compiled in, or the scene has no AutoDirectorController) and build again.</p>
+<h4>5. Package</h4>
+<pre class="code"><code>C:\VRAID\tools\VR-AI-Director-GameBuilder-win-x64\vraid-gamebuilder.exe package &quot;C:\VRAID\builds\VGun&quot; --title &quot;VGun&quot; --id vgun --license &lt;licence&gt; --source &lt;github link of the project it is based on, if any&gt; --out &quot;C:\VRAID\packages\vgun&quot;</code></pre>
+<p>It stops if the build isn&#x27;t 64-bit Windows, is missing the link, or has no Unity player. Fix whatever it reports.</p>
+<h4>6. Publish (ask me first)</h4>
+<p>Publishing uploads the build as a <strong>public</strong> GitHub release in <code>VR-AI-Director-hub/vr-ai-director-builds</code>.</p>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">Show me the package summary: size, licence and source.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Wait for my &quot;yes&quot;. For VGun, also tell me which licence you found and where. Don&#x27;t publish it if the licence is unclear.</div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">Check <code>gh auth status</code>. If it isn&#x27;t signed in to an account that can write to that repository, ask me to run <code>gh auth login</code> and wait.</div></div>
+<div class="li l0 num"><span class="mk">4.</span><div class="lt">Run:<span class="cont"><code>vraid-gamebuilder.exe publish &quot;C:\VRAID\packages\vgun&quot;</code></span></div></div>
+<h4>7. Add it to the app and check streaming (computer use)</h4>
+<div class="li l0 num"><span class="mk">1.</span><div class="lt">Open VR AI Director. Go to <strong>Settings → Developer access</strong>. Ask me to type the developer username and password myself, and wait.</div></div>
+<div class="li l0 num"><span class="mk">2.</span><div class="lt">Choose <strong>Import manifest</strong>, pick <code>C:\VRAID\packages\vgun\manifest.json</code> and confirm. The game appears in the <strong>Game library</strong> as Unverified.</div></div>
+<div class="li l0 num"><span class="mk">3.</span><div class="lt">In the Game library, select <strong>VGun</strong>, then choose <strong>Download and set up</strong> and confirm the <strong>Install test build</strong> dialog. Once it&#x27;s ready, choose <strong>Launch</strong>.</div></div>
+<div class="li l0 num"><span class="mk">4.</span><div class="lt">Check that the app connects. <strong>Studio</strong> should show the game&#x27;s program camera in the preview, and the <strong>AI director</strong> page should show the live camera changing. Locking Wide / Follow / Orbit / CloseUp there should switch the game&#x27;s camera, and <strong>Return to automatic</strong> should hand control back.</div></div>
+<div class="li l0 num"><span class="mk">5.</span><div class="lt">Don&#x27;t go live on YouTube and don&#x27;t mark the game Supported. I&#x27;ll do both after testing with the headset.</div></div>
+<h4>Report back</h4>
+<p>Tell me:</p>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">what you changed in the project;</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">the build folder and its size;</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">the results of the step 4 pipe test (paste the ack line and two telemetry lines);</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">whether it was published and imported;</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">what you saw in the app in step 7;</div></div>
+<div class="li l0 dot"><span class="mk">•</span><div class="lt">anything that didn&#x27;t work, with the error text.</div></div>
+<p>Say clearly which checks you actually ran and which you couldn&#x27;t.</p></article>
+  <button class="copy big" type="button" data-copy="prompt-vgun">Copy the whole prompt</button>
+</section>
+</main>
+
+<script>
+const COPY = {"prompt-firsthand": "You are working on the Unity project for **First Hand** on this Windows PC. You built it earlier with the AutoDirector package (four spectator cameras plus an automatic director, package `com.capstone.autodirector`). Your goal: make this game a working entry in the **VR AI Director** desktop app's Game Library. When VR AI Director launches it, the app should control the game's AutoDirector and stream its program camera.\n\nUse the command line where you can. Use computer use when a step only works in a GUI: the Unity Editor, the VR AI Director app, or a sign-in page. Other Claude sessions on this PC are doing the same for other games and share this screen. Before any computer-use step, make sure no other session is using the screen; if one is, wait. Never type passwords, tokens or stream keys yourself: when a sign-in is needed, ask me to do it and wait.\n\n## Game details\n- Title: **First Hand**\n- Library id: `firsthand`\n- Source: https://github.com/oculus-samples/Unity-FirstHand (MIT licence)\n- It was made for Quest (Android) with Meta's Interaction SDK and `OVRCameraRig`. Expect the Windows/Standalone XR settings to need setting up (step 3).\n\n## 1. Get the tools\n1. Download https://download.vr-ai-director.workers.dev/downloads/VR-AI-Director-GameBuilder-win-x64.zip into a new empty folder, such as `C:\\VRAID\\tools`, and unzip it. It contains:\n   - `vraid-gamebuilder.exe`, which packages and publishes builds;\n   - `AutoDirector-link\\VRAIDirectorLink.cs`.\n2. Make sure VR AI Director **0.3.1 or newer** is installed. If it isn't, install it from https://download.vr-ai-director.workers.dev. Windows SmartScreen may warn because it's an unsigned testing build; ask me to click \"More info \u2192 Run anyway\".\n3. Run `vraid-gamebuilder.exe doctor` and report anything it lists as missing.\n\n## 2. Add the VR AI Director link to the project\n1. Find where this project's AutoDirector package lives. It's usually `Packages\\com.capstone.autodirector\\`. If `Packages\\manifest.json` points to it with a `file:` path, that shared folder is the one to change.\n2. Copy `VRAIDirectorLink.cs` to `<package>\\Runtime\\Integration\\VRAIDirectorLink.cs`. Don't change any other AutoDirector file and don't edit any scene.\n3. The link uses these members. Check they exist in this project's copy:\n   - `AutoDirectorController`: `rig`, `minShotSeconds`, `smoothingSeconds`, `Live`, `AutoMode`, `ForceShot(ShotKind)`, `SetAuto(bool)`, and a private field `_switcher`;\n   - `CameraRig`: `programWidth`, `programHeight`, `ProgramTexture`, `EffectiveProgramHz`;\n   - `ProgramOutput`: `rig`, `targetDisplay`;\n   - `SwitchController`: `MinShotSeconds`, `SmoothingSeconds`;\n   - `ShotKind`: Wide, Follow, Orbit, CloseUp.\n\n   If something was renamed in this copy, adjust **only** `VRAIDirectorLink.cs` to match, and tell me what you changed.\n4. Open the project in Unity (or run it in batch mode) and confirm the scripts compile without errors.\n\n## 3. Build for Windows PC VR\nThe app captures a Windows window, so the game must run as a **Windows PC VR** game through Quest Link, Air Link or SteamVR. A Quest APK can't be used.\n1. In **Project Settings \u2192 XR Plug-in Management**, open the **Windows / Standalone** tab and enable **OpenXR** (or the Oculus plugin if the project already uses it there). Under **OpenXR \u2192 Interaction Profiles**, add the Meta Quest / Oculus Touch controller profile. The project may only have Android set up, so check this carefully, and keep the Android settings as they are.\n2. Build with **File \u2192 Build Settings \u2192 Windows, Architecture x86_64**, using the scenes already in Build Settings. Build into an empty folder: `C:\\VRAID\\builds\\FirstHand`. From the command line:\n   `\"<Unity editor>\\Unity.exe\" -batchmode -quit -projectPath \"<project>\" -buildTarget Win64 -buildWindows64Player \"C:\\VRAID\\builds\\FirstHand\\FirstHand.exe\" -logFile C:\\VRAID\\builds\\firsthand-build.log`\n   If the build fails, read the log, fix the cause and build again.\n3. Start the built game once on its own to check that it opens. With the headset on Link it should show the VR view as usual.\n\n## 4. Test the link before packaging\nRun this in PowerShell. Fix the game path if the exe name differs. With the headset connected over Link it should print a `hello_ack` with `\"accepted\":true`, then telemetry lines with `\"Ready\":true` and a `\"Shot\"` of Wide, Follow, Orbit or CloseUp.\n\n```powershell\n$exe   = \"C:\\VRAID\\builds\\FirstHand\\FirstHand.exe\"\n$pipe  = \"vraid-test-\" + [guid]::NewGuid().ToString(\"N\")\n$token = -join ((1..64) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })\n$env:VRAIDETECTOR_PIPE = $pipe; $env:VRAIDETECTOR_TOKEN = $token; $env:VRAIDETECTOR_ADAPTER = \"firsthand\"\n$game = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru\n$client = New-Object System.IO.Pipes.NamedPipeClientStream(\".\", $pipe, [System.IO.Pipes.PipeDirection]::InOut)\n$client.Connect(60000)\n$writer = New-Object System.IO.StreamWriter($client); $writer.AutoFlush = $true\n$reader = New-Object System.IO.StreamReader($client)\n$writer.WriteLine((@{ type = \"hello\"; token = $token } | ConvertTo-Json -Compress))\n$reader.ReadLine()                                   # expect {\"type\":\"hello_ack\",\"accepted\":true}\n1..5 | ForEach-Object { $reader.ReadLine() }        # telemetry\n$writer.WriteLine('{\"type\":\"command\",\"kind\":\"LockShot\",\"value\":\"Orbit\"}')\n$deadline = (Get-Date).AddSeconds(10)              # skip older telemetry until the locked camera shows up\ndo { $line = $reader.ReadLine() } until ($line -match '\"Shot\":\"Orbit\"' -or (Get-Date) -gt $deadline)\n$line                                                # expect \"Shot\":\"Orbit\" and \"Warning\":\"Manual camera\"\n$writer.WriteLine('{\"type\":\"command\",\"kind\":\"Automatic\"}')\n$client.Dispose(); Stop-Process -Id $game.Id\n```\n\nWhile it runs, the game's desktop window should show AutoDirector's program camera, not the headset mirror. Take a screenshot to confirm. If the pipe never connects or the program camera doesn't show, fix it (usually the link file isn't compiled in, or the scene has no AutoDirectorController) and build again.\n\n## 5. Package\n```\nC:\\VRAID\\tools\\VR-AI-Director-GameBuilder-win-x64\\vraid-gamebuilder.exe package \"C:\\VRAID\\builds\\FirstHand\" --title \"First Hand\" --id firsthand --license MIT --source https://github.com/oculus-samples/Unity-FirstHand --out \"C:\\VRAID\\packages\\firsthand\"\n```\nIt stops if the build isn't 64-bit Windows, is missing the link, or has no Unity player. Fix whatever it reports.\n\n## 6. Publish (ask me first)\nPublishing uploads the build as a **public** GitHub release in `VR-AI-Director-hub/vr-ai-director-builds`.\n1. Show me the package summary: size, licence and source.\n2. Wait for my \"yes\". First Hand is MIT-licensed, so a public build is allowed.\n3. Check `gh auth status`. If it isn't signed in to an account that can write to that repository, ask me to run `gh auth login` and wait.\n4. Run:\n   `vraid-gamebuilder.exe publish \"C:\\VRAID\\packages\\firsthand\"`\n\n## 7. Add it to the app and check streaming (computer use)\n1. Open VR AI Director. Go to **Settings \u2192 Developer access**. Ask me to type the developer username and password myself, and wait.\n2. Choose **Import manifest**, pick `C:\\VRAID\\packages\\firsthand\\manifest.json` and confirm. The game appears in the **Game library** as Unverified.\n3. In the Game library, select **First Hand**, then choose **Download and set up** and confirm the **Install test build** dialog. Once it's ready, choose **Launch**.\n4. Check that the app connects. **Studio** should show the game's program camera in the preview, and the **AI director** page should show the live camera changing. Locking Wide / Follow / Orbit / CloseUp there should switch the game's camera, and **Return to automatic** should hand control back.\n5. Don't go live on YouTube and don't mark the game Supported. I'll do both after testing with the headset.\n\n## Report back\nTell me:\n- what you changed in the project;\n- the build folder and its size;\n- the results of the step 4 pipe test (paste the ack line and two telemetry lines);\n- whether it was published and imported;\n- what you saw in the app in step 7;\n- anything that didn't work, with the error text.\n\nSay clearly which checks you actually ran and which you couldn't.", "prompt-northstar": "You are working on the Unity project for **North Star** on this Windows PC. You built it earlier with the AutoDirector package (four spectator cameras plus an automatic director, package `com.capstone.autodirector`). Your goal: make this game a working entry in the **VR AI Director** desktop app's Game Library. When VR AI Director launches it, the app should control the game's AutoDirector and stream its program camera.\n\nUse the command line where you can. Use computer use when a step only works in a GUI: the Unity Editor, the VR AI Director app, or a sign-in page. Other Claude sessions on this PC are doing the same for other games and share this screen. Before any computer-use step, make sure no other session is using the screen; if one is, wait. Never type passwords, tokens or stream keys yourself: when a sign-in is needed, ask me to do it and wait.\n\n## Game details\n- Title: **North Star**\n- Library id: `northstar`\n- Source: https://github.com/oculus-samples/Unity-NorthStar (MIT licence)\n- A large URP project made for Quest 3, with assets in Git LFS. The project may use the AutoDirector `NorthStarAdapter` sample; keep it. Expect the Windows/Standalone XR settings to need setting up (step 3), and allow a long first build.\n\n## 1. Get the tools\n1. Download https://download.vr-ai-director.workers.dev/downloads/VR-AI-Director-GameBuilder-win-x64.zip into a new empty folder, such as `C:\\VRAID\\tools`, and unzip it. It contains:\n   - `vraid-gamebuilder.exe`, which packages and publishes builds;\n   - `AutoDirector-link\\VRAIDirectorLink.cs`.\n2. Make sure VR AI Director **0.3.1 or newer** is installed. If it isn't, install it from https://download.vr-ai-director.workers.dev. Windows SmartScreen may warn because it's an unsigned testing build; ask me to click \"More info \u2192 Run anyway\".\n3. Run `vraid-gamebuilder.exe doctor` and report anything it lists as missing.\n\n## 2. Add the VR AI Director link to the project\n1. Find where this project's AutoDirector package lives. It's usually `Packages\\com.capstone.autodirector\\`. If `Packages\\manifest.json` points to it with a `file:` path, that shared folder is the one to change.\n2. Copy `VRAIDirectorLink.cs` to `<package>\\Runtime\\Integration\\VRAIDirectorLink.cs`. Don't change any other AutoDirector file and don't edit any scene.\n3. The link uses these members. Check they exist in this project's copy:\n   - `AutoDirectorController`: `rig`, `minShotSeconds`, `smoothingSeconds`, `Live`, `AutoMode`, `ForceShot(ShotKind)`, `SetAuto(bool)`, and a private field `_switcher`;\n   - `CameraRig`: `programWidth`, `programHeight`, `ProgramTexture`, `EffectiveProgramHz`;\n   - `ProgramOutput`: `rig`, `targetDisplay`;\n   - `SwitchController`: `MinShotSeconds`, `SmoothingSeconds`;\n   - `ShotKind`: Wide, Follow, Orbit, CloseUp.\n\n   If something was renamed in this copy, adjust **only** `VRAIDirectorLink.cs` to match, and tell me what you changed.\n4. Open the project in Unity (or run it in batch mode) and confirm the scripts compile without errors.\n\n## 3. Build for Windows PC VR\nThe app captures a Windows window, so the game must run as a **Windows PC VR** game through Quest Link, Air Link or SteamVR. A Quest APK can't be used.\n1. In **Project Settings \u2192 XR Plug-in Management**, open the **Windows / Standalone** tab and enable **OpenXR** (or the Oculus plugin if the project already uses it there). Under **OpenXR \u2192 Interaction Profiles**, add the Meta Quest / Oculus Touch controller profile. The project may only have Android set up, so check this carefully, and keep the Android settings as they are.\n2. Build with **File \u2192 Build Settings \u2192 Windows, Architecture x86_64**, using the scenes already in Build Settings. Build into an empty folder: `C:\\VRAID\\builds\\NorthStar`. From the command line:\n   `\"<Unity editor>\\Unity.exe\" -batchmode -quit -projectPath \"<project>\" -buildTarget Win64 -buildWindows64Player \"C:\\VRAID\\builds\\NorthStar\\NorthStar.exe\" -logFile C:\\VRAID\\builds\\northstar-build.log`\n   If the build fails, read the log, fix the cause and build again.\n3. Start the built game once on its own to check that it opens. With the headset on Link it should show the VR view as usual.\n\n## 4. Test the link before packaging\nRun this in PowerShell. Fix the game path if the exe name differs. With the headset connected over Link it should print a `hello_ack` with `\"accepted\":true`, then telemetry lines with `\"Ready\":true` and a `\"Shot\"` of Wide, Follow, Orbit or CloseUp.\n\n```powershell\n$exe   = \"C:\\VRAID\\builds\\NorthStar\\NorthStar.exe\"\n$pipe  = \"vraid-test-\" + [guid]::NewGuid().ToString(\"N\")\n$token = -join ((1..64) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })\n$env:VRAIDETECTOR_PIPE = $pipe; $env:VRAIDETECTOR_TOKEN = $token; $env:VRAIDETECTOR_ADAPTER = \"northstar\"\n$game = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru\n$client = New-Object System.IO.Pipes.NamedPipeClientStream(\".\", $pipe, [System.IO.Pipes.PipeDirection]::InOut)\n$client.Connect(60000)\n$writer = New-Object System.IO.StreamWriter($client); $writer.AutoFlush = $true\n$reader = New-Object System.IO.StreamReader($client)\n$writer.WriteLine((@{ type = \"hello\"; token = $token } | ConvertTo-Json -Compress))\n$reader.ReadLine()                                   # expect {\"type\":\"hello_ack\",\"accepted\":true}\n1..5 | ForEach-Object { $reader.ReadLine() }        # telemetry\n$writer.WriteLine('{\"type\":\"command\",\"kind\":\"LockShot\",\"value\":\"Orbit\"}')\n$deadline = (Get-Date).AddSeconds(10)              # skip older telemetry until the locked camera shows up\ndo { $line = $reader.ReadLine() } until ($line -match '\"Shot\":\"Orbit\"' -or (Get-Date) -gt $deadline)\n$line                                                # expect \"Shot\":\"Orbit\" and \"Warning\":\"Manual camera\"\n$writer.WriteLine('{\"type\":\"command\",\"kind\":\"Automatic\"}')\n$client.Dispose(); Stop-Process -Id $game.Id\n```\n\nWhile it runs, the game's desktop window should show AutoDirector's program camera, not the headset mirror. Take a screenshot to confirm. If the pipe never connects or the program camera doesn't show, fix it (usually the link file isn't compiled in, or the scene has no AutoDirectorController) and build again.\n\n## 5. Package\n```\nC:\\VRAID\\tools\\VR-AI-Director-GameBuilder-win-x64\\vraid-gamebuilder.exe package \"C:\\VRAID\\builds\\NorthStar\" --title \"North Star\" --id northstar --license MIT --source https://github.com/oculus-samples/Unity-NorthStar --out \"C:\\VRAID\\packages\\northstar\"\n```\nIt stops if the build isn't 64-bit Windows, is missing the link, or has no Unity player. Fix whatever it reports.\n\n## 6. Publish (ask me first)\nPublishing uploads the build as a **public** GitHub release in `VR-AI-Director-hub/vr-ai-director-builds`.\n1. Show me the package summary: size, licence and source.\n2. Wait for my \"yes\". North Star is MIT-licensed, so a public build is allowed.\n3. Check `gh auth status`. If it isn't signed in to an account that can write to that repository, ask me to run `gh auth login` and wait.\n4. Run:\n   `vraid-gamebuilder.exe publish \"C:\\VRAID\\packages\\northstar\"`\n\n## 7. Add it to the app and check streaming (computer use)\n1. Open VR AI Director. Go to **Settings \u2192 Developer access**. Ask me to type the developer username and password myself, and wait.\n2. Choose **Import manifest**, pick `C:\\VRAID\\packages\\northstar\\manifest.json` and confirm. The game appears in the **Game library** as Unverified.\n3. In the Game library, select **North Star**, then choose **Download and set up** and confirm the **Install test build** dialog. Once it's ready, choose **Launch**.\n4. Check that the app connects. **Studio** should show the game's program camera in the preview, and the **AI director** page should show the live camera changing. Locking Wide / Follow / Orbit / CloseUp there should switch the game's camera, and **Return to automatic** should hand control back.\n5. Don't go live on YouTube and don't mark the game Supported. I'll do both after testing with the headset.\n\n## Report back\nTell me:\n- what you changed in the project;\n- the build folder and its size;\n- the results of the step 4 pipe test (paste the ack line and two telemetry lines);\n- whether it was published and imported;\n- what you saw in the app in step 7;\n- anything that didn't work, with the error text.\n\nSay clearly which checks you actually ran and which you couldn't.", "prompt-vgun": "You are working on the Unity project for **VGun** on this Windows PC. You built it earlier with the AutoDirector package (four spectator cameras plus an automatic director, package `com.capstone.autodirector`). Your goal: make this game a working entry in the **VR AI Director** desktop app's Game Library. When VR AI Director launches it, the app should control the game's AutoDirector and stream its program camera.\n\nUse the command line where you can. Use computer use when a step only works in a GUI: the Unity Editor, the VR AI Director app, or a sign-in page. Other Claude sessions on this PC are doing the same for other games and share this screen. Before any computer-use step, make sure no other session is using the screen; if one is, wait. Never type passwords, tokens or stream keys yourself: when a sign-in is needed, ask me to do it and wait.\n\n## Game details\n- Title: **VGun**\n- Library id: `vgun`\n- Source and licence: **find them first.** Check the project's git remote (`git remote -v`), its LICENSE file and its README.\n  - If it comes from a GitHub project with an open-source licence (MIT, Apache-2.0, BSD, GPL\u2026), use that licence and `--source` link in step 5.\n  - If I made all of it myself, use `--license Own` and leave out `--source`.\n  - If the licence doesn't allow redistribution, or you can't tell, stop before step 6 and ask me.\n\n## 1. Get the tools\n1. Download https://download.vr-ai-director.workers.dev/downloads/VR-AI-Director-GameBuilder-win-x64.zip into a new empty folder, such as `C:\\VRAID\\tools`, and unzip it. It contains:\n   - `vraid-gamebuilder.exe`, which packages and publishes builds;\n   - `AutoDirector-link\\VRAIDirectorLink.cs`.\n2. Make sure VR AI Director **0.3.1 or newer** is installed. If it isn't, install it from https://download.vr-ai-director.workers.dev. Windows SmartScreen may warn because it's an unsigned testing build; ask me to click \"More info \u2192 Run anyway\".\n3. Run `vraid-gamebuilder.exe doctor` and report anything it lists as missing.\n\n## 2. Add the VR AI Director link to the project\n1. Find where this project's AutoDirector package lives. It's usually `Packages\\com.capstone.autodirector\\`. If `Packages\\manifest.json` points to it with a `file:` path, that shared folder is the one to change.\n2. Copy `VRAIDirectorLink.cs` to `<package>\\Runtime\\Integration\\VRAIDirectorLink.cs`. Don't change any other AutoDirector file and don't edit any scene.\n3. The link uses these members. Check they exist in this project's copy:\n   - `AutoDirectorController`: `rig`, `minShotSeconds`, `smoothingSeconds`, `Live`, `AutoMode`, `ForceShot(ShotKind)`, `SetAuto(bool)`, and a private field `_switcher`;\n   - `CameraRig`: `programWidth`, `programHeight`, `ProgramTexture`, `EffectiveProgramHz`;\n   - `ProgramOutput`: `rig`, `targetDisplay`;\n   - `SwitchController`: `MinShotSeconds`, `SmoothingSeconds`;\n   - `ShotKind`: Wide, Follow, Orbit, CloseUp.\n\n   If something was renamed in this copy, adjust **only** `VRAIDirectorLink.cs` to match, and tell me what you changed.\n4. Open the project in Unity (or run it in batch mode) and confirm the scripts compile without errors.\n\n## 3. Build for Windows PC VR\nThe app captures a Windows window, so the game must run as a **Windows PC VR** game through Quest Link, Air Link or SteamVR. A Quest APK can't be used.\n1. In **Project Settings \u2192 XR Plug-in Management**, open the **Windows / Standalone** tab and enable **OpenXR** (or the Oculus plugin if the project already uses it there). Under **OpenXR \u2192 Interaction Profiles**, add the Meta Quest / Oculus Touch controller profile. The project may only have Android set up, so check this carefully, and keep the Android settings as they are.\n2. Build with **File \u2192 Build Settings \u2192 Windows, Architecture x86_64**, using the scenes already in Build Settings. Build into an empty folder: `C:\\VRAID\\builds\\VGun`. From the command line:\n   `\"<Unity editor>\\Unity.exe\" -batchmode -quit -projectPath \"<project>\" -buildTarget Win64 -buildWindows64Player \"C:\\VRAID\\builds\\VGun\\VGun.exe\" -logFile C:\\VRAID\\builds\\vgun-build.log`\n   If the build fails, read the log, fix the cause and build again.\n3. Start the built game once on its own to check that it opens. With the headset on Link it should show the VR view as usual.\n\n## 4. Test the link before packaging\nRun this in PowerShell. Fix the game path if the exe name differs. With the headset connected over Link it should print a `hello_ack` with `\"accepted\":true`, then telemetry lines with `\"Ready\":true` and a `\"Shot\"` of Wide, Follow, Orbit or CloseUp.\n\n```powershell\n$exe   = \"C:\\VRAID\\builds\\VGun\\VGun.exe\"\n$pipe  = \"vraid-test-\" + [guid]::NewGuid().ToString(\"N\")\n$token = -join ((1..64) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })\n$env:VRAIDETECTOR_PIPE = $pipe; $env:VRAIDETECTOR_TOKEN = $token; $env:VRAIDETECTOR_ADAPTER = \"vgun\"\n$game = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru\n$client = New-Object System.IO.Pipes.NamedPipeClientStream(\".\", $pipe, [System.IO.Pipes.PipeDirection]::InOut)\n$client.Connect(60000)\n$writer = New-Object System.IO.StreamWriter($client); $writer.AutoFlush = $true\n$reader = New-Object System.IO.StreamReader($client)\n$writer.WriteLine((@{ type = \"hello\"; token = $token } | ConvertTo-Json -Compress))\n$reader.ReadLine()                                   # expect {\"type\":\"hello_ack\",\"accepted\":true}\n1..5 | ForEach-Object { $reader.ReadLine() }        # telemetry\n$writer.WriteLine('{\"type\":\"command\",\"kind\":\"LockShot\",\"value\":\"Orbit\"}')\n$deadline = (Get-Date).AddSeconds(10)              # skip older telemetry until the locked camera shows up\ndo { $line = $reader.ReadLine() } until ($line -match '\"Shot\":\"Orbit\"' -or (Get-Date) -gt $deadline)\n$line                                                # expect \"Shot\":\"Orbit\" and \"Warning\":\"Manual camera\"\n$writer.WriteLine('{\"type\":\"command\",\"kind\":\"Automatic\"}')\n$client.Dispose(); Stop-Process -Id $game.Id\n```\n\nWhile it runs, the game's desktop window should show AutoDirector's program camera, not the headset mirror. Take a screenshot to confirm. If the pipe never connects or the program camera doesn't show, fix it (usually the link file isn't compiled in, or the scene has no AutoDirectorController) and build again.\n\n## 5. Package\n```\nC:\\VRAID\\tools\\VR-AI-Director-GameBuilder-win-x64\\vraid-gamebuilder.exe package \"C:\\VRAID\\builds\\VGun\" --title \"VGun\" --id vgun --license <licence> --source <github link of the project it is based on, if any> --out \"C:\\VRAID\\packages\\vgun\"\n```\nIt stops if the build isn't 64-bit Windows, is missing the link, or has no Unity player. Fix whatever it reports.\n\n## 6. Publish (ask me first)\nPublishing uploads the build as a **public** GitHub release in `VR-AI-Director-hub/vr-ai-director-builds`.\n1. Show me the package summary: size, licence and source.\n2. Wait for my \"yes\". For VGun, also tell me which licence you found and where. Don't publish it if the licence is unclear.\n3. Check `gh auth status`. If it isn't signed in to an account that can write to that repository, ask me to run `gh auth login` and wait.\n4. Run:\n   `vraid-gamebuilder.exe publish \"C:\\VRAID\\packages\\vgun\"`\n\n## 7. Add it to the app and check streaming (computer use)\n1. Open VR AI Director. Go to **Settings \u2192 Developer access**. Ask me to type the developer username and password myself, and wait.\n2. Choose **Import manifest**, pick `C:\\VRAID\\packages\\vgun\\manifest.json` and confirm. The game appears in the **Game library** as Unverified.\n3. In the Game library, select **VGun**, then choose **Download and set up** and confirm the **Install test build** dialog. Once it's ready, choose **Launch**.\n4. Check that the app connects. **Studio** should show the game's program camera in the preview, and the **AI director** page should show the live camera changing. Locking Wide / Follow / Orbit / CloseUp there should switch the game's camera, and **Return to automatic** should hand control back.\n5. Don't go live on YouTube and don't mark the game Supported. I'll do both after testing with the headset.\n\n## Report back\nTell me:\n- what you changed in the project;\n- the build folder and its size;\n- the results of the step 4 pipe test (paste the ack line and two telemetry lines);\n- whether it was published and imported;\n- what you saw in the app in step 7;\n- anything that didn't work, with the error text.\n\nSay clearly which checks you actually ran and which you couldn't.", "pkg-firsthand": "vraid-gamebuilder package \"C:\\VRAID\\builds\\FirstHand\" --title \"First Hand\" --id firsthand --license MIT --source https://github.com/oculus-samples/Unity-FirstHand --out \"C:\\VRAID\\packages\\firsthand\"", "pkg-northstar": "vraid-gamebuilder package \"C:\\VRAID\\builds\\NorthStar\" --title \"North Star\" --id northstar --license MIT --source https://github.com/oculus-samples/Unity-NorthStar --out \"C:\\VRAID\\packages\\northstar\"", "pkg-vgun": "vraid-gamebuilder package \"C:\\VRAID\\builds\\VGun\" --title \"VGun\" --id vgun --license Own --out \"C:\\VRAID\\packages\\vgun\"", "publish": "vraid-gamebuilder publish \"C:\\VRAID\\packages\\firsthand\"", "xr": "\"<Unity editor>\\Unity.exe\" -batchmode -quit -projectPath \"<project>\" -buildTarget Win64 -buildWindows64Player \"C:\\VRAID\\builds\\FirstHand\\FirstHand.exe\" -logFile C:\\VRAID\\builds\\firsthand-build.log"};
+const views = [...document.querySelectorAll("[data-view]")];
+const tabs = [...document.querySelectorAll("[data-tab]")];
+function show(name) {
+  const current = views.some(v => v.dataset.view === name) ? name : "guide";
+  views.forEach(v => { v.hidden = v.dataset.view !== current; });
+  tabs.forEach(t => { if (t.dataset.tab === current) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
+}
+// Tabs switch in the page itself; the hash only makes a tab linkable where the viewer passes it through.
+tabs.forEach(t => t.addEventListener("click", e => {
+  e.preventDefault();
+  show(t.dataset.tab);
+  scrollTo(0, 0);
+  try { history.replaceState(null, "", "#" + t.dataset.tab); } catch (err) { }
+}));
+addEventListener("hashchange", () => { show(location.hash.slice(1)); scrollTo(0, 0); });
+show(location.hash.slice(1));
+
+function fallbackCopy(text) {
+  const area = document.createElement("textarea");
+  area.value = text; area.setAttribute("readonly", ""); area.style.position = "fixed"; area.style.opacity = "0";
+  document.body.appendChild(area); area.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  area.remove();
+  return ok;
+}
+document.addEventListener("click", e => {
+  const button = e.target.closest("button[data-copy]");
+  if (!button) return;
+  const text = COPY[button.dataset.copy];
+  const label = button.dataset.label || (button.dataset.label = button.textContent);
+  const done = ok => {
+    button.textContent = ok ? "Copied" : "Copy failed: long-press the text to copy";
+    button.classList.toggle("done", ok);
+    setTimeout(() => { button.textContent = label; button.classList.remove("done"); }, ok ? 1600 : 3500);
+  };
+  try {
+    navigator.clipboard.writeText(text).then(() => done(true), () => done(fallbackCopy(text)));
+  } catch (err) { done(fallbackCopy(text)); }
+});
+</script>

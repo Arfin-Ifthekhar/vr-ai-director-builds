@@ -1,0 +1,17 @@
+{
+  "name": "Capstone.AutoDirector.Karting",
+  "rootNamespace": "Capstone.AutoDirector.KartingSupport",
+  "references": [
+    "KartGame",
+    "Capstone.AutoDirector"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

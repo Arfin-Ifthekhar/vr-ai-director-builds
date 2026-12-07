@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><IsTestProject>true</IsTestProject></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <ProjectReference Include="../../src/VRAIDetector.GameIntegration/VRAIDetector.GameIntegration.csproj" />
+    <Compile Include="../../plugins/UnityDirector/DeadlineScheduler.cs" Link="DeadlineScheduler.cs" />
+  </ItemGroup>
+  <!-- The AutoDirector link that First Hand, North Star and VGun build in, run against simulated Unity types. -->
+  <PropertyGroup>
+    <AutoDirectorLink>../../build-service/AutoDirector-link/VRAIDirectorLink.cs</AutoDirectorLink>
+    <DefineConstants>$(DefineConstants);AUTODIRECTOR_LINK</DefineConstants>
+    <!-- Unity code is written without nullable annotations. -->
+    <NoWarn>$(NoWarn);CS8600;CS8601;CS8603;CS8618;CS8625;CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(AutoDirectorLink)" Link="LinkSimulation/VRAIDirectorLink.cs" />
+  </ItemGroup>
+</Project>

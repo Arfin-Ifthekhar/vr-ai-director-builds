@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><IsTestProject>true</IsTestProject></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="11.3.23" />
+    <ProjectReference Include="../../src/VRAIDetector.App/VRAIDetector.App.csproj" />
+    <Compile Include="../VRAIDetector.GameIntegration.Tests/LinkSimulation/FakeOpenXrRuntime.cs" Link="FakeOpenXrRuntime.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../VRAIDetector.Services.Tests/Fixtures/live-catalog-2026-11-20.json" Link="Fixtures/live-catalog-2026-11-20.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../VRAIDetector.Services.Tests/Fixtures/live-catalog-2026-11-20-vgun.json" Link="Fixtures/live-catalog-2026-11-20-vgun.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>AutoDirector Control Room</title>
+<style>
+  :root {
+    --bg: #070a0d; --panel: #0d1318; --panel2: #111a21; --ink: #e8eef2; --muted: #8696a3; --dim: #5d6c78;
+    --line: rgba(255,255,255,.11); --line2: rgba(255,255,255,.2);
+    --live: #ff3b47; --air: #35e08a; --pick: #ffc247; --info: #5cb8ff; --warn: #ff9f43;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; }
+  body { min-height: 100vh; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+
+  /* ---------- top bar ---------- */
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+  .brand { font-family: var(--mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+  .brand b { color: var(--ink); font-weight: 700; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; padding: 5px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel2); white-space: nowrap; }
+  .pill small { color: var(--dim); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+  .pill.conn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+  .pill.conn.on { color: #fff; border-color: transparent; background: var(--live); font-weight: 700; }
+  .pill.conn.on::before { background: #fff; animation: pulse 1.4s ease-in-out infinite; }
+  .pill.conn.bad { color: var(--warn); border-color: var(--warn); }
+  .pill.auto b { color: var(--air); } .pill.manual b { color: var(--pick); }
+  .grow { flex: 1; }
+  @keyframes pulse { 50% { opacity: .25; } }
+
+  /* ---------- layout ---------- */
+  .wrap { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(330px, 1fr); gap: 14px; padding: 14px 16px 28px; align-items: start; }
+  .col { display: grid; gap: 14px; min-width: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+  .card > h2 { margin: 0; padding: 10px 14px; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .card > h2 span { color: var(--dim); letter-spacing: .08em; text-transform: none; }
+  .body { padding: 12px 14px; }
+
+  /* ---------- programme monitor ---------- */
+  .prog { position: relative; aspect-ratio: 16/9; background: #000 radial-gradient(120% 120% at 50% 40%, #12202a 0%, #05080a 70%); border-radius: 0 0 8px 8px; overflow: hidden; }
+  .prog img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .prog .nov { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-family: var(--mono); color: var(--muted); letter-spacing: .08em; font-size: 12px; }
+  .prog.has .nov { display: none; }
+  .tally { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; align-items: center; }
+  .tally .t { font-family: var(--mono); font-weight: 700; font-size: 12px; letter-spacing: .14em; padding: 6px 10px; border-radius: 4px; background: var(--live); color: #fff; }
+  .tally .n { font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-shadow: 0 1px 8px #000; }
+  .tally .s { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: #cfe; background: rgba(0,0,0,.6); padding: 4px 8px; border-radius: 4px; text-transform: uppercase; }
+  .tally .s.manual { color: var(--pick); }
+
+  /* ---------- multiview ---------- */
+  .mv { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; padding: 12px 14px; }
+  .tile { position: relative; padding: 0; background: #000; border: 2px solid var(--line); border-radius: 6px; overflow: hidden; text-align: left; color: #fff; }
+  .tile canvas, .tile img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #05080a; }
+  .tile [hidden] { display: none !important; }
+  .tile .lbl { position: absolute; left: 6px; top: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; background: rgba(0,0,0,.7); padding: 2px 6px; border-radius: 3px; }
+  .tile .key { position: absolute; right: 6px; top: 6px; font-family: var(--mono); font-size: 11px; color: var(--muted); background: rgba(0,0,0,.7); padding: 2px 6px; border-radius: 3px; }
+  .tile .take { position: absolute; left: 6px; bottom: 6px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .12em; padding: 3px 8px; border-radius: 3px; background: rgba(255,255,255,.14); }
+  .tile:hover { border-color: var(--line2); }
+  .tile:hover .take { background: rgba(255,255,255,.3); }
+  .tile.live { border-color: var(--live); box-shadow: 0 0 0 1px var(--live), 0 0 18px rgba(255,59,71,.35); }
+  .tile.live .take { background: var(--live); }
+  .tile .meter { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.12); }
+  .tile .meter i { display: block; height: 100%; width: 0; background: var(--air); transition: width .2s; }
+  .tile .snap { position: absolute; right: 6px; bottom: 10px; font-size: 11px; background: rgba(0,0,0,.7); border: 1px solid var(--line2); border-radius: 3px; padding: 2px 6px; color: #fff; }
+  .tile .snap:hover { background: rgba(255,255,255,.2); }
+
+  /* ---------- controls ---------- */
+  .row { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+  .btn { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; background: var(--panel2); border: 1px solid var(--line2); border-radius: 5px; padding: 8px 12px; }
+  .btn:hover { border-color: #fff8; }
+  .btn.primary { background: var(--air); color: #04140b; border-color: transparent; font-weight: 700; }
+  .btn.rec { background: var(--live); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn.warn { border-color: var(--pick); color: var(--pick); }
+  .btn[aria-pressed="true"] { background: #22313b; border-color: var(--info); color: var(--info); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 5px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: var(--panel2); font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 8px 12px; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: 0; }
+  .seg button[aria-pressed="true"] { background: var(--air); color: #04140b; font-weight: 700; }
+  .lab { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .hint { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 8px 0 0; }
+  input[type=text], select { background: var(--panel2); border: 1px solid var(--line2); border-radius: 5px; padding: 7px 10px; min-width: 0; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+  .group { display: grid; gap: 8px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .group:last-child { border: 0; margin: 0; padding: 0; }
+
+  /* ---------- telemetry ---------- */
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; padding: 12px 14px 0; }
+  .kv { background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 7px 10px; min-width: 0; }
+  .kv small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+  .kv b { display: block; font-family: var(--mono); font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .search { padding: 10px 14px 6px; display: flex; gap: 8px; }
+  .search input { flex: 1; }
+  .tele { max-height: 62vh; overflow: auto; padding: 0 14px 12px; }
+  details { border-top: 1px solid var(--line); }
+  summary { cursor: pointer; padding: 8px 0; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); display: flex; justify-content: space-between; gap: 8px; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary .gt { flex: 1; }
+  summary::before { content: "▸"; color: var(--dim); margin-right: 6px; display: inline-block; transition: transform .15s; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  summary em { font-style: normal; color: var(--dim); font-size: 11px; letter-spacing: .04em; text-transform: none; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+  td { padding: 2px 0; font-family: var(--mono); font-size: 12px; vertical-align: baseline; }
+  td.k { color: var(--muted); width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 0; }
+  td.v { text-align: right; color: var(--ink); }
+  tr { cursor: pointer; }
+  tr:hover td.k { color: var(--ink); }
+  tr.na td.v { color: var(--dim); }
+  tr.watch td.k::before { content: "◆ "; }
+  td.v.flash { color: var(--info); }
+  .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+  .chartwrap { padding: 12px 14px; }
+  canvas#chart { width: 100%; height: 150px; display: block; background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  /* ---------- log + toast ---------- */
+  .log { max-height: 220px; overflow: auto; font-family: var(--mono); font-size: 12px; margin: 0; padding: 0; list-style: none; }
+  .log li { padding: 3px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 62px 1fr; gap: 8px; color: var(--muted); }
+  .log li b { color: var(--ink); font-weight: 600; }
+  .log li.cut b { color: var(--air); } .log li.ovr b { color: var(--pick); } .log li.evt b { color: var(--info); } .log li.bad b { color: var(--warn); }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1b2a34; border: 1px solid var(--line2); padding: 9px 16px; border-radius: 6px; font-family: var(--mono); font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; z-index: 20; }
+  #toast.show { opacity: 1; }
+  #offline { position: fixed; inset: 0; z-index: 30; background: rgba(4,7,9,.86); display: none; place-items: center; padding: 20px; }
+  #offline.show { display: grid; }
+  #offline .box { max-width: 520px; background: var(--panel); border: 1px solid var(--line2); border-radius: 10px; padding: 22px; display: grid; gap: 12px; }
+  #offline h3 { margin: 0; font-size: 20px; }
+  #offline p { margin: 0; color: var(--muted); line-height: 1.5; }
+  kbd { font-family: var(--mono); font-size: 11px; background: var(--panel2); border: 1px solid var(--line2); border-radius: 3px; padding: 1px 5px; }
+
+  @media (max-width: 1100px) { .wrap { grid-template-columns: minmax(0,1fr); } .tele { max-height: 50vh; } }
+  @media (max-width: 640px) { .mv { grid-template-columns: repeat(2, minmax(0,1fr)); } .two { grid-template-columns: minmax(0,1fr); } .wrap { padding: 10px; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand"><b>AutoDirector</b> · Control Room</div>
+  <span class="pill conn" id="pConn">Offline</span>
+  <span class="pill"><small>Player</small><span id="pPlayer">-</span></span>
+  <span class="pill"><small>Scene</small><span id="pScene">-</span></span>
+  <span class="pill"><small>Game</small><span id="pGame">-</span></span>
+  <span class="pill auto" id="pMode"><small>Director</small><b id="pModeV">-</b></span>
+  <span class="grow"></span>
+  <span class="pill"><small>Viewers</small><span id="pViewers">-</span></span>
+  <span class="pill"><small>Stream</small><span id="pStream">-</span></span>
+  <span class="pill"><small>Game fps</small><span id="pFps">-</span></span>
+  <span class="pill"><small>Link</small><span id="pRtt">-</span></span>
+</header>
+
+<main class="wrap">
+  <!-- ================= LEFT: pictures and controls ================= -->
+  <div class="col">
+    <section class="card" aria-label="Programme output">
+      <h2>Programme output <span id="progInfo">what the audience sees</span></h2>
+      <div class="prog" id="prog">
+        <img id="progImg" alt="Programme: the camera currently sent to the audience" crossorigin="anonymous">
+        <div class="nov"><div><b style="color:var(--ink);font-size:16px">No picture yet</b><br><span id="progMsg">waiting for the game's programme feed…</span></div></div>
+        <div class="tally"><span class="t">ON AIR</span><span class="n" id="airName">-</span><span class="s" id="airSrc">-</span></div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Camera monitors and manual override">
+      <h2>Camera monitors <span>click a monitor or press 1-4 to put it on air</span></h2>
+      <div class="mv" id="mv"></div>
+      <div class="body" style="padding-top:0">
+        <div class="row">
+          <span class="lab">Control</span>
+          <div class="seg" role="group" aria-label="Who picks the camera">
+            <button id="bAuto" aria-pressed="false" title="Hand control back to the AI director (A)">AI director</button>
+            <button id="bManual" aria-pressed="false" title="Hold the camera you picked">Manual hold</button>
+          </div>
+          <span class="lab" style="margin-left:6px">AI brain</span>
+          <div class="seg" role="group" aria-label="AI brain">
+            <button id="bRule" aria-pressed="false">Rules</button>
+            <button id="bLearned" aria-pressed="false">Learned</button>
+          </div>
+          <span class="grow"></span>
+          <span class="lab">Monitors</span>
+          <div class="seg" role="group" aria-label="Monitor source">
+            <button id="mvPanel" aria-pressed="true" title="One shared video stream, split into four. Light on the game.">Efficient</button>
+            <button id="mvSharp" aria-pressed="false" title="Four separate video streams. Sharper, heavier for the headset.">Sharp</button>
+          </div>
+        </div>
+        <p class="hint">Picking a camera switches the AI off (the game logs those seconds as <code>manual</code> = a human director). <b>AI director</b> gives control back.
+          Keys: <kbd>1</kbd>-<kbd>4</kbd> take camera · <kbd>A</kbd> AI director · <kbd>M</kbd> mark moment · <kbd>S</kbd> save frames · <kbd>R</kbd> record clip.</p>
+      </div>
+    </section>
+
+    <div class="two">
+      <section class="card" aria-label="Data export">
+        <h2>Data export</h2>
+        <div class="body">
+          <div class="group">
+            <span class="lab">Telemetry (CSV)</span>
+            <div class="row">
+              <button class="btn primary" id="bCsv">Download session CSV</button>
+              <button class="btn" id="bSave">Save on game device</button>
+            </div>
+            <div class="row">
+              <button class="btn" id="bRecCsv" aria-pressed="false">Record in browser</button>
+              <button class="btn" id="bDlCsv" disabled>Download recording</button>
+              <span class="lab" id="recInfo"></span>
+            </div>
+            <p class="hint">Session CSV = every variable the game logged (last 10 min, 10 rows/s). “Save on game device” also writes the file next to the game. “Record in browser” keeps what this page receives.</p>
+          </div>
+          <div class="group">
+            <span class="lab">Camera frames and clips</span>
+            <div class="row">
+              <button class="btn" id="bFrame">Save frames (PNG)</button>
+              <button class="btn" id="bSheet">Save contact sheet</button>
+            </div>
+            <div class="row">
+              <select id="clipSrc" aria-label="Clip source"><option value="prog">Programme</option><option value="sheet">All four cameras</option></select>
+              <select id="clipLen" aria-label="Clip length"><option value="10">10 s</option><option value="30">30 s</option><option value="0">until stopped</option></select>
+              <button class="btn rec" id="bClip">● Record clip</button>
+              <span class="lab" id="clipInfo"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Event log">
+        <h2>Event log <span id="logCount"></span></h2>
+        <div class="body">
+          <div class="row" style="margin-bottom:8px">
+            <input type="text" id="markText" placeholder="Note for the marker…" aria-label="Marker text" style="flex:1">
+            <button class="btn warn" id="bMark">Mark moment</button>
+          </div>
+          <ul class="log" id="log" aria-live="polite"></ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================= RIGHT: telemetry ================= -->
+  <div class="col">
+    <section class="card" aria-label="Live telemetry">
+      <h2>Live telemetry <span id="teleInfo">-</span></h2>
+      <div class="cards">
+        <div class="kv"><small>Active player</small><b id="kPlayer">-</b></div>
+        <div class="kv"><small>Scene</small><b id="kScene">-</b></div>
+        <div class="kv"><small>Variables</small><b id="kVars">-</b></div>
+        <div class="kv"><small>Not available here</small><b id="kNa">-</b></div>
+      </div>
+      <div class="search">
+        <input type="text" id="filter" placeholder="Filter variables (e.g. speed, subj1, trigger)…" aria-label="Filter variables">
+        <button class="btn" id="bOpen">Expand</button>
+      </div>
+      <div class="tele" id="tele"></div>
+    </section>
+    <section class="card" aria-label="Chart">
+      <h2>Chart <span>click a variable to add or remove it (max 4, last 60 s)</span></h2>
+      <div class="chartwrap"><canvas id="chart" width="640" height="150"></canvas><div class="legend" id="legend"></div></div>
+    </section>
+  </div>
+</main>
+
+<div id="toast" role="status"></div>
+<div id="offline">
+  <div class="box">
+    <h3>Can't reach the game</h3>
+    <p id="offMsg">The control room needs the game to be running with the web stream on. Start the game and open this page from the address the game prints (it ends in <code>/admin</code>).</p>
+    <div class="row"><input type="text" id="srcInput" placeholder="http://172.19.20.43:8080" aria-label="Game address" style="flex:1"><button class="btn primary" id="srcGo">Connect</button></div>
+    <p>Still trying in the background.</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+(() => {
+  const CAMS = ["Wide", "Follow", "Orbit", "CloseUp"];
+  const Q = new URLSearchParams(location.search);
+  const BASE = (Q.get("src") || "").replace(/\/+$/, "");
+  const KEY = Q.get("key") || "";
+  const $ = (id) => document.getElementById(id);
+
+  function api(path, params) {
+    const u = new URL(BASE + path, location.href);
+    if (KEY) u.searchParams.set("key", KEY);
+    if (params) for (const k in params) u.searchParams.set(k, params[k]);
+    return u.toString();
+  }
+  const pad = (n) => String(n).padStart(2, "0");
+  const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "_" + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()); };
+  const clock = () => { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); };
+
+  let toastTimer = 0;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200); }
+
+  /* ------------------------------------------------------------------ event log */
+  const logEl = $("log"); let logN = 0;
+  function logEvent(kind, html) {
+    const li = document.createElement("li"); li.className = kind;
+    li.innerHTML = "<span>" + clock() + "</span><span>" + html + "</span>";
+    logEl.insertBefore(li, logEl.firstChild);
+    while (logEl.children.length > 150) logEl.removeChild(logEl.lastChild);
+    $("logCount").textContent = ++logN + " entries";
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  /* ------------------------------------------------------------------ multiview tiles */
+  const mv = $("mv"); const tiles = [];
+  for (let i = 0; i < 4; i++) {
+    const b = document.createElement("button");
+    b.className = "tile"; b.setAttribute("aria-label", "Camera " + (i + 1) + " " + CAMS[i] + ": put on air");
+    b.innerHTML = '<canvas width="320" height="180"></canvas><img alt="" hidden crossorigin="anonymous"><span class="lbl">' + (i + 1) + " · " + CAMS[i] +
+      '</span><span class="key">' + (i + 1) + '</span><span class="take">TAKE</span><span class="snap" role="button" title="Save this frame" tabindex="0">⬇ frame</span><span class="meter"><i></i></span>';
+    b.addEventListener("click", (e) => { if (e.target.closest(".snap")) { saveTile(i); return; } take(i); });
+    mv.appendChild(b);
+    tiles.push({ el: b, cv: b.querySelector("canvas"), img: b.querySelector("img"), bar: b.querySelector(".meter i"), take: b.querySelector(".take") });
+  }
+
+  /* ------------------------------------------------------------------ video feeds */
+  const progImg = $("progImg"); const panelImg = new Image(); panelImg.crossOrigin = "anonymous";
+  let sharp = false; let feedGen = 0;
+  function hookFeed(img, name, onFirst) {
+    const gen = feedGen;
+    const go = () => { if (gen !== feedGen) return; img.src = api("/feed/" + name + ".mjpg", { t: Date.now() }); };
+    img.onerror = () => { if (gen === feedGen) setTimeout(go, 2000); };
+    img.onload = () => { if (onFirst) onFirst(); };
+    go();
+  }
+  function startFeeds() {
+    feedGen++;
+    hookFeed(progImg, "program", () => $("prog").classList.add("has"));
+    if (sharp) {
+      for (let i = 0; i < 4; i++) { tiles[i].img.hidden = false; tiles[i].cv.hidden = true; hookFeed(tiles[i].img, "cam" + i); }
+      panelImg.removeAttribute("src");
+    } else {
+      for (let i = 0; i < 4; i++) { tiles[i].img.hidden = true; tiles[i].img.removeAttribute("src"); tiles[i].cv.hidden = false; }
+      hookFeed(panelImg, "panel");
+    }
+  }
+  function drawTiles() {
+    if (!sharp && panelImg.naturalWidth) {
+      const w = panelImg.naturalWidth / 2, h = panelImg.naturalHeight / 2;
+      for (let i = 0; i < 4; i++) {
+        const c = tiles[i].cv.getContext("2d");
+        c.drawImage(panelImg, (i % 2) * w, Math.floor(i / 2) * h, w, h, 0, 0, tiles[i].cv.width, tiles[i].cv.height);
+      }
+    }
+  }
+  setInterval(drawTiles, 66);
+
+  function setSharp(on) {
+    sharp = on; $("mvSharp").setAttribute("aria-pressed", on); $("mvPanel").setAttribute("aria-pressed", !on);
+    if (on) toast("Sharp monitors use 4 extra video streams. Heavier for the headset.");
+    startFeeds();
+  }
+  $("mvPanel").onclick = () => setSharp(false);
+  $("mvSharp").onclick = () => setSharp(true);
+
+  /* ------------------------------------------------------------------ control: override */
+  async function call(path, params) {
+    try {
+      const r = await fetch(api(path, params), { cache: "no-store" });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.ok === false) { toast("Not accepted: " + (j.error || r.status)); return null; }
+      return j;
+    } catch (e) { toast("No answer from the game"); return null; }
+  }
+  async function take(i) {
+    const j = await call("/api/override", { cam: i });
+    if (j) { logEvent("ovr", "<b>TAKE</b> " + CAMS[i] + " (manual)"); optimistic(i, false); }
+  }
+  async function setAuto(on) {
+    const j = await call("/api/override", { auto: on ? 1 : 0 });
+    if (j) logEvent("ovr", "<b>" + (on ? "AI director" : "Manual hold") + "</b> " + (on ? "has control" : "keeps the current camera"));
+  }
+  async function setBrain(b) {
+    const j = await call("/api/override", { brain: b });
+    if (j) logEvent("ovr", "<b>AI brain</b> " + b);
+  }
+  async function mark() {
+    const label = $("markText").value.trim() || "marker";
+    const j = await call("/api/mark", { label });
+    if (j) { logEvent("evt", "<b>MARK</b> " + esc(label)); $("markText").value = ""; }
+  }
+  let optimisticUntil = 0, optimisticCam = -1;
+  function optimistic(i) { optimisticUntil = performance.now() + 700; optimisticCam = i; paintLive(i); }
+  $("bAuto").onclick = () => setAuto(true);
+  $("bManual").onclick = () => setAuto(false);
+  $("bRule").onclick = () => setBrain("rule");
+  $("bLearned").onclick = () => setBrain("learned");
+  $("bMark").onclick = mark;
+  $("markText").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") mark(); });
+
+  /* ------------------------------------------------------------------ telemetry model */
+  const S = { vars: {}, prev: {}, names: [], seq: -1, ok: false, lastOk: 0, rtt: 0, rate: 0, rateN: 0, rateT: performance.now() };
+  const rows = new Map();           // name -> {tr, v, k}
+  const hist = new Map();           // name -> [[t, v]]
+  const watch = ["dir.score_Wide", "dir.score_Follow", "dir.score_Orbit", "dir.score_CloseUp"];
+  const COLORS = ["#35e08a", "#5cb8ff", "#ffc247", "#ff6f91"];
+  let namesKey = "";
+  let filterText = "", expandAll = false;
+
+  const GROUP_TITLES = { sys: "System", dir: "Director", ev: "Events", head: "Head pose", lhand: "Left hand pose", rhand: "Right hand pose", subj: "Subjects (summary)",
+    "xr.head": "XR input · headset", "xr.lhand": "XR input · left controller", "xr.rhand": "XR input · right controller", bio: "Biometrics", game: "Game state", admin: "Admin / control room" };
+  const OPEN = new Set(["sys", "dir", "game"]);
+  function groupOf(name) { const i = name.lastIndexOf("."); return i < 0 ? "other" : name.slice(0, i); }
+  function titleOf(g) {
+    if (GROUP_TITLES[g]) return GROUP_TITLES[g];
+    let m = /^cam(\d)_(\w+)$/.exec(g); if (m) return "Camera " + (+m[1] + 1) + " · " + m[2];
+    m = /^subj(\d)$/.exec(g); if (m) { const id = S.vars[g + ".id"]; return "Subject " + m[1] + (id ? " · " + id : " · (empty)"); }
+    return g;
+  }
+  function fmt(v) {
+    if (v === null || v === undefined) return "-";
+    if (typeof v === "string") return v === "" ? "-" : v;
+    if (Number.isInteger(v)) return String(v);
+    const a = Math.abs(v);
+    return a >= 1000 ? v.toFixed(1) : a >= 100 ? v.toFixed(2) : v.toFixed(3);
+  }
+
+  function buildTable(names) {
+    const host = $("tele"); host.textContent = ""; rows.clear();
+    const groups = new Map();
+    for (const n of names) { const g = groupOf(n); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(n); }
+    for (const [g, list] of groups) {
+      const d = document.createElement("details"); d.dataset.g = g; if (OPEN.has(g)) d.open = true;
+      const s = document.createElement("summary"); s.innerHTML = "<span class='gt'></span><em class='gc'></em>"; d.appendChild(s);
+      const t = document.createElement("table"); const tb = document.createElement("tbody");
+      for (const n of list) {
+        const tr = document.createElement("tr"); tr.dataset.n = n;
+        tr.innerHTML = "<td class='k'></td><td class='v'>-</td>";
+        tr.firstChild.textContent = n.slice(g.length + 1); tr.firstChild.title = n;
+        tr.onclick = () => toggleWatch(n);
+        tb.appendChild(tr); rows.set(n, { tr, v: tr.lastChild, k: tr.firstChild, g });
+      }
+      t.appendChild(tb); d.appendChild(t); host.appendChild(d);
+    }
+    applyFilter();
+  }
+  function applyFilter() {
+    const f = filterText.toLowerCase();
+    for (const d of $("tele").children) {
+      let any = 0, vis = 0;
+      for (const tr of d.querySelectorAll("tr")) {
+        const match = !f || tr.dataset.n.toLowerCase().includes(f) || (S.vars[tr.dataset.n] + "").toLowerCase().includes(f);
+        tr.hidden = !match; if (match) vis++; any++;
+      }
+      d.hidden = vis === 0;
+      if (f) d.open = true; else if (expandAll) d.open = true;
+    }
+  }
+  $("filter").addEventListener("input", (e) => { filterText = e.target.value.trim(); applyFilter(); });
+  $("bOpen").onclick = () => {
+    expandAll = !expandAll; $("bOpen").textContent = expandAll ? "Collapse" : "Expand";
+    for (const d of $("tele").children) d.open = expandAll || OPEN.has(d.dataset.g);
+  };
+
+  function toggleWatch(n) {
+    const i = watch.indexOf(n);
+    if (i >= 0) watch.splice(i, 1);
+    else { if (typeof S.vars[n] !== "number") { toast("Only numbers can be charted"); return; } if (watch.length >= 4) watch.shift(); watch.push(n); }
+    for (const [name, r] of rows) r.tr.classList.toggle("watch", watch.includes(name));
+    drawChart();
+  }
+
+  /* ------------------------------------------------------------------ ingest */
+  const rec = { on: false, rows: [], header: null, t0: 0 };
+  let lastLive = -1, lastSrc = "", lastCounts = {};
+  function ingest(j, rtt) {
+    const vars = j.vars; if (!vars) return;
+    S.prev = S.vars; S.vars = vars;
+    const names = Object.keys(vars);
+    const key = names.length + "|" + names[0] + "|" + names[names.length - 1];
+    if (key !== namesKey) { namesKey = key; S.names = names; buildTable(names); }
+    if (j.seq === S.seq) return;
+    S.seq = j.seq; S.rtt = rtt;
+    S.rateN++; const nowp = performance.now();
+    if (nowp - S.rateT > 2000) { S.rate = S.rateN / ((nowp - S.rateT) / 1000); S.rateN = 0; S.rateT = nowp; }
+
+    let na = 0;
+    for (const n of names) {
+      const v = vars[n], r = rows.get(n); if (v === null) na++;
+      if (!r) continue;
+      const txt = fmt(v);
+      if (r.v.textContent !== txt) {
+        r.v.textContent = txt;
+        if (typeof v === "number" && typeof S.prev[n] === "number" && Math.abs(v - S.prev[n]) > 1e-9) { r.v.classList.add("flash"); setTimeout(() => r.v.classList.remove("flash"), 220); }
+      }
+      r.tr.classList.toggle("na", v === null || v === "");
+    }
+    for (const d of $("tele").children) {
+      const g = d.dataset.g; let have = 0, tot = 0;
+      for (const [n, r] of rows) if (r.g === g) { tot++; if (vars[n] !== null && vars[n] !== "") have++; }
+      d.querySelector(".gt").textContent = titleOf(g); d.querySelector(".gc").textContent = have + "/" + tot;
+    }
+    // chart history
+    const t = j.t;
+    for (const n of watch) { if (typeof vars[n] !== "number") continue; let h = hist.get(n); if (!h) { h = []; hist.set(n, h); } h.push([t, vars[n]]); while (h.length && t - h[0][0] > 62) h.shift(); }
+    drawChart();
+
+    // header + cards
+    $("pPlayer").textContent = vars["sys.player_name"] || "-"; $("kPlayer").textContent = vars["sys.player_name"] || "-";
+    $("pScene").textContent = vars["sys.scene"] || "-"; $("kScene").textContent = vars["sys.scene"] || "-";
+    $("pGame").textContent = vars["sys.game"] || "-";
+    $("kVars").textContent = names.length; $("kNa").textContent = na + " of " + names.length;
+    $("teleInfo").textContent = (S.rate ? S.rate.toFixed(1) : "-") + " rows/s · row " + j.seq;
+    $("pFps").textContent = vars["sys.fps"] === null ? "-" : Math.round(vars["sys.fps"]);
+    $("pViewers").textContent = vars["sys.stream_viewers"] === null ? "-" : vars["sys.stream_viewers"];
+    const pf = vars["sys.stream_program_fps"];
+    $("pStream").textContent = pf === null || pf === undefined ? "-" : pf.toFixed(0) + " fps";
+
+    // director
+    const live = vars["dir.live_index"], auto = vars["dir.auto"] === 1, src = vars["dir.source"] || "", brain = vars["dir.brain"] || "";
+    if (performance.now() > optimisticUntil || optimisticCam === live) paintLive(live);
+    $("airName").textContent = vars["dir.live"] || CAMS[live] || "-";
+    $("airSrc").textContent = auto ? "AI · " + (src || "rule") : "manual (human)"; $("airSrc").classList.toggle("manual", !auto);
+    $("pModeV").textContent = auto ? "AI · " + brain : "MANUAL"; $("pMode").className = "pill " + (auto ? "auto" : "manual");
+    $("bAuto").setAttribute("aria-pressed", auto); $("bManual").setAttribute("aria-pressed", !auto);
+    $("bRule").setAttribute("aria-pressed", brain === "Rule"); $("bLearned").setAttribute("aria-pressed", brain === "Learned");
+    for (let i = 0; i < 4; i++) { const sc = vars["dir.score_" + CAMS[i]]; tiles[i].bar.style.width = (sc === null ? 0 : Math.max(0, Math.min(1, sc)) * 100) + "%"; }
+    $("progInfo").textContent = (vars["dir.time_on_shot_s"] === null ? "" : "on air " + vars["dir.time_on_shot_s"].toFixed(1) + " s") + (vars["sys.platform"] ? " · " + vars["sys.platform"] : "");
+
+    // log: camera cuts, game events, overrides seen
+    if (lastLive !== -1 && live !== lastLive) logEvent("cut", "<b>CUT</b> " + CAMS[lastLive] + " → " + CAMS[live] + " <span style='color:var(--dim)'>(" + (auto ? src : "manual") + ")</span>");
+    lastLive = live; lastSrc = src;
+    for (const n of names) if (n.startsWith("ev.count_")) {
+      const c = vars[n]; if (n in lastCounts && c > lastCounts[n] && n !== "ev.count_None") logEvent("evt", "<b>" + n.slice(9).toUpperCase() + "</b> " + esc(vars["ev.last_subject"] || ""));
+      lastCounts[n] = c;
+    }
+    if (rec.on) {
+      if (!rec.header) { rec.header = names.slice(); rec.t0 = Date.now(); }
+      rec.rows.push([Date.now()].concat(names.map((n) => vars[n])));
+      $("recInfo").textContent = "REC " + rec.rows.length + " rows";
+    }
+  }
+  function paintLive(i) {
+    for (let k = 0; k < 4; k++) { tiles[k].el.classList.toggle("live", k === i); tiles[k].take.textContent = k === i ? "ON AIR" : "TAKE"; }
+  }
+
+  /* ------------------------------------------------------------------ polling */
+  let failCount = 0;
+  async function pollTelemetry() {
+    const t0 = performance.now();
+    try {
+      const r = await fetch(api("/api/telemetry"), { cache: "no-store" });
+      const j = await r.json();
+      if (!r.ok || j.error) throw new Error(j.error || r.status);
+      const rtt = performance.now() - t0;
+      S.ok = true; failCount = 0; S.lastOk = performance.now();
+      ingest(j, rtt);
+      $("pRtt").textContent = Math.round(rtt) + " ms";
+    } catch (e) {
+      failCount++;
+      if (failCount === 3) logEvent("bad", "<b>LINK LOST</b> " + esc(e.message || e));
+    }
+    setConn();
+    setTimeout(pollTelemetry, 200);
+  }
+  let wasOn = false;
+  function setConn() {
+    const on = S.ok && performance.now() - S.lastOk < 2500;
+    const p = $("pConn");
+    p.className = "pill conn " + (on ? "on" : "bad"); p.textContent = on ? "Live" : "No link";
+    $("offline").classList.toggle("show", !on && performance.now() - S.lastOk > 6000 && failCount > 8);
+    if (on && !wasOn && S.seq > 0) logEvent("evt", "<b>LINK</b> connected");
+    wasOn = on;
+  }
+  setInterval(setConn, 500);
+  $("srcGo").onclick = () => { const v = $("srcInput").value.trim(); if (v) location.search = "?src=" + encodeURIComponent(v) + (KEY ? "&key=" + encodeURIComponent(KEY) : ""); };
+  $("srcInput").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") $("srcGo").click(); });
+  if (!BASE && location.protocol === "file:") { $("offMsg").textContent = "This page was opened as a file. Type the game's address below (for example http://172.19.20.43:8080)."; $("offline").classList.add("show"); }
+
+  /* ------------------------------------------------------------------ export: CSV */
+  function download(url, name) { const a = document.createElement("a"); a.href = url; if (name) a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  $("bCsv").onclick = () => { download(api("/api/export.csv")); toast("Downloading the game's session CSV…"); };
+  $("bSave").onclick = async () => { const j = await call("/api/save", { label: ($("markText").value || "").trim() }); if (j) { toast("Saved on the game device: " + j.path); logEvent("evt", "<b>SAVED</b> " + esc(j.path)); } };
+  function csvCell(v) { if (v === null || v === undefined) return ""; const s = String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  $("bRecCsv").onclick = () => {
+    rec.on = !rec.on; $("bRecCsv").setAttribute("aria-pressed", rec.on); $("bRecCsv").textContent = rec.on ? "Stop recording" : "Record in browser";
+    if (rec.on) { rec.rows = []; rec.header = null; $("bDlCsv").disabled = true; toast("Recording what this page receives"); }
+    else { $("bDlCsv").disabled = rec.rows.length === 0; toast(rec.rows.length + " rows recorded"); }
+  };
+  $("bDlCsv").onclick = () => {
+    if (!rec.header) return;
+    const lines = [["browser_unix_ms"].concat(rec.header).map(csvCell).join(",")];
+    for (const r of rec.rows) lines.push(r.map(csvCell).join(","));
+    const url = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/csv" }));
+    download(url, "browser_recording_" + stamp() + ".csv"); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
+
+  /* ------------------------------------------------------------------ export: frames and clips */
+  function tileSource(i) { return sharp ? tiles[i].img : tiles[i].cv; }
+  function saveCanvas(cv, name) {
+    cv.toBlob((b) => { if (!b) { toast("Could not read the picture (no frame yet?)"); return; } const url = URL.createObjectURL(b); download(url, name); setTimeout(() => URL.revokeObjectURL(url), 5000); }, "image/png");
+  }
+  function imgToCanvas(img) {
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    if (!w || !h) return null;
+    const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h); return c;
+  }
+  function saveTile(i) {
+    const src = tileSource(i); const c = src instanceof HTMLCanvasElement ? src : imgToCanvas(src);
+    if (!c) { toast("No picture yet"); return; }
+    saveCanvas(c, "frame_" + CAMS[i] + "_" + stamp() + ".png"); logEvent("evt", "<b>FRAME</b> " + CAMS[i]);
+  }
+  $("bFrame").onclick = () => {
+    const p = imgToCanvas(progImg);
+    if (p) saveCanvas(p, "frame_programme_" + stamp() + ".png");
+    for (let i = 0; i < 4; i++) setTimeout(() => saveTile(i), 250 * (i + 1));
+    toast("Saving 5 frames. Allow multiple downloads if the browser asks.");
+  };
+  function sheetCanvas() {
+    const W = 1280, H = 720, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+    g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+    drawSheet(g, W, H); return c;
+  }
+  function drawSheet(g, W, H) {
+    const w = W / 2, h = H / 2;
+    for (let i = 0; i < 4; i++) {
+      const s = tileSource(i), x = (i % 2) * w, y = Math.floor(i / 2) * h;
+      try { if ((s.naturalWidth || s.width)) g.drawImage(s, x, y, w, h); } catch (e) {}
+      g.fillStyle = "rgba(0,0,0,.65)"; g.fillRect(x + 8, y + 8, 150, 24);
+      g.fillStyle = tiles[i].el.classList.contains("live") ? "#ff3b47" : "#fff"; g.font = "bold 15px monospace"; g.fillText((i + 1) + " " + CAMS[i] + (tiles[i].el.classList.contains("live") ? "  ON AIR" : ""), x + 14, y + 25);
+    }
+  }
+  $("bSheet").onclick = () => { saveCanvas(sheetCanvas(), "contact_sheet_" + stamp() + ".png"); logEvent("evt", "<b>FRAME</b> contact sheet"); };
+
+  let clip = null;
+  function stopClip() { if (clip && clip.mr.state !== "inactive") clip.mr.stop(); }
+  $("bClip").onclick = () => {
+    if (clip) { stopClip(); return; }
+    if (!window.MediaRecorder) { toast("This browser cannot record video. Use Chrome or Edge."); return; }
+    const srcKind = $("clipSrc").value, len = +$("clipLen").value;
+    const probe = srcKind === "prog" ? progImg : null;
+    if (srcKind === "prog" && !(probe.naturalWidth)) { toast("No programme picture yet"); return; }
+    const cv = document.createElement("canvas");
+    cv.width = srcKind === "prog" ? Math.min(1920, probe.naturalWidth) : 1280; cv.height = srcKind === "prog" ? Math.round(cv.width * probe.naturalHeight / probe.naturalWidth) : 720;
+    const g = cv.getContext("2d");
+    const draw = () => { if (srcKind === "prog") g.drawImage(progImg, 0, 0, cv.width, cv.height); else drawSheet(g, cv.width, cv.height); };
+    draw();
+    let stream; try { stream = cv.captureStream(24); } catch (e) { toast("Recording is not supported here"); return; }
+    const mime = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m));
+    const mr = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 6e6 } : undefined);
+    const chunks = []; const t0 = Date.now();
+    mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    const timer = setInterval(draw, 1000 / 24);
+    const info = setInterval(() => { const s = ((Date.now() - t0) / 1000).toFixed(0); $("clipInfo").textContent = "REC " + s + " s" + (len ? " / " + len : ""); if (len && Date.now() - t0 >= len * 1000) stopClip(); }, 250);
+    mr.onstop = () => {
+      clearInterval(timer); clearInterval(info);
+      const blob = new Blob(chunks, { type: "video/webm" });
+      const url = URL.createObjectURL(blob); download(url, "clip_" + srcKind + "_" + stamp() + ".webm"); setTimeout(() => URL.revokeObjectURL(url), 8000);
+      $("clipInfo").textContent = "saved " + (blob.size / 1048576).toFixed(1) + " MB"; $("bClip").textContent = "● Record clip"; $("bClip").classList.add("rec"); clip = null;
+      logEvent("evt", "<b>CLIP</b> " + srcKind + " " + ((Date.now() - t0) / 1000).toFixed(0) + " s");
+    };
+    mr.start(500); clip = { mr }; $("bClip").textContent = "■ Stop and save";
+  };
+
+  /* ------------------------------------------------------------------ chart */
+  function drawChart() {
+    const cv = $("chart"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+    g.clearRect(0, 0, W, H);
+    g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 1;
+    for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, H * i / 4); g.lineTo(W, H * i / 4); g.stroke(); }
+    const series = watch.map((n) => [n, hist.get(n) || []]).filter((s) => s[1].length > 1);
+    $("legend").innerHTML = watch.map((n, i) => "<span><i class='swatch' style='background:" + COLORS[i % 4] + "'></i>" + esc(n) + " = " + fmt(S.vars[n]) + "</span>").join("") || "<span>Click a variable on the right.</span>";
+    if (!series.length) return;
+    let tmax = -Infinity; for (const [, h] of series) tmax = Math.max(tmax, h[h.length - 1][0]);
+    series.forEach(([n, h], si) => {
+      let lo = Infinity, hi = -Infinity; for (const p of h) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); }
+      if (hi - lo < 1e-6) { hi = lo + 1; }
+      g.strokeStyle = COLORS[watch.indexOf(n) % 4]; g.lineWidth = 1.6; g.beginPath();
+      h.forEach((p, k) => { const x = W - (tmax - p[0]) / 60 * W, y = H - 6 - (p[1] - lo) / (hi - lo) * (H - 12); k ? g.lineTo(x, y) : g.moveTo(x, y); });
+      g.stroke();
+    });
+  }
+
+  /* ------------------------------------------------------------------ keys */
+  addEventListener("keydown", (e) => {
+    if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k >= "1" && k <= "4") take(+k - 1);
+    else if (k === "a") setAuto(true);
+    else if (k === "m") { $("markText").focus(); e.preventDefault(); }
+    else if (k === "s") $("bFrame").click();
+    else if (k === "r") $("bClip").click();
+  });
+
+  startFeeds(); drawChart(); setConn(); pollTelemetry();
+})();
+</script>
+</body>
+</html>

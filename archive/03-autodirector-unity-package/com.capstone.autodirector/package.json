@@ -1,0 +1,28 @@
+{
+  "name": "com.capstone.autodirector",
+  "displayName": "AutoDirector",
+  "version": "0.3.0",
+  "unity": "2022.3",
+  "description": "Adds four spectator cameras to a Unity VR game and an automatic director that picks the best camera for a live stream.",
+  "keywords": [
+    "vr",
+    "camera",
+    "streaming",
+    "director"
+  ],
+  "dependencies": {
+    "com.unity.ugui": "1.0.0"
+  },
+  "samples": [
+    {
+      "displayName": "NorthStar adapter",
+      "description": "Adapter for Meta's Unity-NorthStar (drop into the game's Assets).",
+      "path": "Samples~/NorthStarAdapter"
+    },
+    {
+      "displayName": "Karting VR integration",
+      "description": "Adapter, autopilot, race spawner and Karting menu for VTXraiLab's VR_Karting_Microgame (import into Assets).",
+      "path": "Samples~/Karting"
+    }
+  ]
+}

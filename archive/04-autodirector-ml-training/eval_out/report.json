@@ -1,0 +1,80 @@
+{
+  "info": {
+    "title": "AutoDirector evaluation (external data)",
+    "n_sessions": 1,
+    "split_mode": "all data is test",
+    "n_train": 0,
+    "n_val": 0,
+    "n_test": 2077,
+    "sources": [
+      "manual"
+    ],
+    "hidden": [
+      32,
+      16
+    ],
+    "synthetic": false,
+    "games": [
+      "karting"
+    ],
+    "label_lag": 0.4,
+    "data_line": "- Data: 1 sessions, 2077 labelled ticks, none used for training. Model file: autodirector_model.json"
+  },
+  "metrics": {
+    "n_test_ticks": 2077,
+    "model_top1": 0.3086181993259509,
+    "model_logloss": 1.36610746383667,
+    "random_top1": 0.25,
+    "most_frequent_top1": 0.40828117477130477,
+    "rule_based_top1": 0.05633124699085219,
+    "confusion_rows_human_cols_model": [
+      [
+        3,
+        189,
+        194,
+        13
+      ],
+      [
+        26,
+        244,
+        546,
+        32
+      ],
+      [
+        5,
+        204,
+        362,
+        17
+      ],
+      [
+        19,
+        27,
+        164,
+        32
+      ]
+    ],
+    "after_event_top1": {
+      "Overtake": {
+        "ticks": 431,
+        "model": 0.3271461716937355,
+        "rule": 0.06264501160092807
+      }
+    },
+    "stream_sim": {
+      "model_with_switcher": {
+        "agreement_with_human": 0.3110255175734232,
+        "cuts_per_min": 0.2634247888852125,
+        "mean_shot_s": 113.8844985961914
+      },
+      "human": {
+        "cuts_per_min": 3.687947044392975,
+        "mean_shot_s": 15.184599812825521
+      },
+      "rule_with_switcher": {
+        "agreement_with_human": 0.1791044776119403,
+        "cuts_per_min": 7.639318877671163,
+        "mean_shot_s": 7.5922999064127605
+      }
+    }
+  }
+}

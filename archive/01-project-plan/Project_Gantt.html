@@ -1,0 +1,239 @@
+<title>Spectator Cameras Gantt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a fixed 1920x1080 slide (Canva 16:9) scaled to fit; label column left, 14 week columns right, progress curve underneath sharing the columns. */
+:root {
+  --bg: #f6f7f8; --surface: #ffffff; --ink: #12181f; --ink-2: #47515c; --ink-3: #6b7480;
+  --rule: #dde1e6; --rule-2: #e9ecef; --chip: #eceff2; --chip-on: #12181f; --chip-on-ink: #ffffff;
+  --ph-a: #2a78d6; --ph-b: #eb6834; --ph-c: #1baf7a;
+  --mid: #fdf0cc; --mid-ink: #7a4f00; --curve: #12181f;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --lab: 560px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111519; --surface: #181d22; --ink: #eef1f4; --ink-2: #b8c0c9; --ink-3: #8b949e;
+    --rule: #2b323a; --rule-2: #232930; --chip: #232a31; --chip-on: #eef1f4; --chip-on-ink: #111519;
+    --ph-a: #3987e5; --ph-b: #d95926; --ph-c: #199e70;
+    --mid: #33290f; --mid-ink: #e8bd6a; --curve: #eef1f4; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111519; --surface: #181d22; --ink: #eef1f4; --ink-2: #b8c0c9; --ink-3: #8b949e;
+  --rule: #2b323a; --rule-2: #232930; --chip: #232a31; --chip-on: #eef1f4; --chip-on-ink: #111519;
+  --ph-a: #3987e5; --ph-b: #d95926; --ph-c: #199e70;
+  --mid: #33290f; --mid-ink: #e8bd6a; --curve: #eef1f4; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.4 var(--f-body); margin: 0; }
+.page { max-width: 1700px; margin: 0 auto; padding-inline: 16px; padding-block: 20px 40px; display: grid; gap: 12px; }
+.export .page { max-width: none; padding: 0; display: block; }
+.export .toolbar, .export .hint { display: none; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.toolbar .lbl { font: 500 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-right: 4px; }
+.chip { font: 500 13px var(--f-body); padding: 4px 11px; border-radius: 999px; border: 1px solid var(--rule); background: var(--chip); color: var(--ink); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
+.hint { font-size: 13px; color: var(--ink-3); margin: 0; }
+#frame { overflow-x: auto; border-radius: 10px; }
+.export #frame { overflow: visible; border-radius: 0; }
+#sizer { position: relative; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: var(--bg);
+  padding: 26px 40px 16px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+
+.band { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; height: 108px; flex: none; }
+.eyebrow { font: 500 13px/1.4 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+h1 { font: 700 44px/1.08 var(--f-display); letter-spacing: -0.01em; margin: 2px 0 6px; }
+.lede { color: var(--ink-2); margin: 0; font-size: 16px; max-width: 1060px; }
+.right { display: grid; gap: 8px; justify-items: end; }
+.stats { display: flex; gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 14px; width: 238px; display: grid; gap: 0; }
+.stat .k { font-size: 12.5px; color: var(--ink-3); }
+.stat .v { font: 600 26px/1.15 var(--f-display); font-variant-numeric: tabular-nums; }
+.stat .s { font-size: 12.5px; color: var(--ink-2); }
+.stat.midc { background: var(--mid); border-color: transparent; }
+.stat.midc .k, .stat.midc .s { color: var(--mid-ink); }
+.legend { display: flex; gap: 18px; font-size: 13px; color: var(--ink-2); align-items: center; }
+.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.legend .mb { width: 14px; height: 14px; background: var(--mid); border: 1px solid var(--mid-ink); }
+
+.board { position: relative; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; flex: none; overflow: hidden; }
+.row { display: grid; grid-template-columns: var(--lab) 1fr; position: relative; z-index: 1; }
+.lab { background: var(--surface); padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; border-bottom: 1px solid var(--rule-2); z-index: 4; }
+.track { position: relative; height: 25px; border-bottom: 1px solid var(--rule-2);
+  background-image: linear-gradient(to right, var(--rule-2) 1px, transparent 1px); background-size: calc(100% / 14) 100%; border-right: 1px solid var(--rule-2); }
+.row.head .lab, .row.head .track { height: 58px; border-bottom: 1px solid var(--rule); }
+.weeks { display: grid; grid-template-columns: repeat(14, 1fr); align-items: end; padding-bottom: 6px; }
+.weeks span { text-align: center; font: 500 13px var(--f-mono); color: var(--ink-3); }
+.weeks span.mid { color: var(--mid-ink); font-weight: 600; }
+.row.phase .lab, .row.phase .track { height: 26px; border-bottom: 0; }
+.row.phase .track { background: none; border-right: 0; }
+.row.phase .lab { border-top: 1px solid var(--rule-2); }
+.ph-name { font: 600 15px var(--f-display); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.ph-name i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.ph-sub { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; }
+.tn { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.to { font: 11.5px var(--f-mono); color: var(--ink-3); white-space: nowrap; }
+.bar { position: absolute; top: 5px; height: 15px; border-radius: 4px; margin-inline: 2px; z-index: 1; outline-offset: 2px; }
+.row.dim { opacity: .28; }
+.ms { position: absolute; top: 6px; width: 11px; height: 11px; transform: translateX(-50%) rotate(45deg); background: var(--ink); border-radius: 2px; z-index: 1; }
+.ms.m7 { background: var(--mid-ink); }
+.msl { position: absolute; top: 22px; transform: translateX(-50%); font: 500 11.5px/1 var(--f-body); white-space: nowrap; color: var(--ink-2); }
+.msl.end { transform: translateX(-100%); padding-right: 2px; }
+.msl.before { transform: translateX(-100%); padding-right: 8px; }
+.row.ms-row .track, .row.ms-row .lab { height: 40px; }
+
+.midband { position: absolute; top: 0; bottom: 0; z-index: 0; background: var(--mid); left: calc(var(--lab) + 7 * (100% - var(--lab)) / 14); width: calc((100% - var(--lab)) / 14); }
+.chipm { position: absolute; top: 7px; transform: translateX(-50%); z-index: 5; font: 500 12.5px/1 var(--f-body); padding: 6px 11px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
+.chipm.mid-chip { background: var(--mid-ink); color: var(--mid); left: calc(var(--lab) + 7.5 * (100% - var(--lab)) / 14); font-weight: 600; }
+.curve-track { height: 114px; border-bottom: 0; }
+.curve-track svg { display: block; position: absolute; inset: 0; }
+.curve-lab { border-bottom: 0; height: 114px; align-items: center; }
+.curve-lab .tn { font-weight: 600; font-size: 15px; }
+.curve-lab .to { white-space: normal; text-align: right; max-width: 220px; }
+.foot { font-size: 12.5px; color: var(--ink-3); margin: 0; flex: none; }
+.tip { position: fixed; z-index: 50; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: 9px 11px; font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,.16); max-width: 280px; display: grid; gap: 2px; }
+.tip[hidden] { display: none; }
+.tip b { font-weight: 600; }
+.tip .m { font: 12px var(--f-mono); color: var(--ink-3); }
+:focus-visible { outline: 2px solid var(--ink); }
+@page { size: 1920px 1080px; margin: 0; }
+</style>
+
+<div class="page">
+  <div class="toolbar" id="chips" role="group" aria-label="Highlight a person"></div>
+  <p class="hint">Hover or focus a bar for its deliverable. The slide below is 16:9 (1920 × 1080), the Canva presentation size.</p>
+  <div id="frame"><div id="sizer"><div id="stage">
+    <div class="band">
+      <div>
+        <div class="eyebrow">Capstone · Automatic Spectator Cameras for VR Gameplay</div>
+        <h1>14-week plan, 70% by midterm</h1>
+        <p class="lede" id="lede"></p>
+      </div>
+      <div class="right">
+        <div class="stats" id="stats"></div>
+        <div class="legend">
+          <span><i style="background:var(--ph-a)"></i>Learn</span>
+          <span><i style="background:var(--ph-b)"></i>Build</span>
+          <span><i style="background:var(--ph-c)"></i>Evaluate and finish</span>
+          <span><i class="mb"></i>Midterm week</span>
+        </div>
+      </div>
+    </div>
+    <div class="board" id="board"></div>
+    <p class="foot">Planned progress is the effort-weighted share of tasks finished, counting each task as done evenly across its weeks. Effort weights are estimates.</p>
+  </div></div></div>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const TASKS = [{"id": 1, "ph": "A", "name": "Unity setup, both projects running", "owners": ["All"], "start": 1, "end": 1, "effort": 4, "note": "Both games open and playable"}, {"id": 2, "ph": "A", "name": "Camera theory and capture of each angle type", "owners": ["Tuguldur", "All"], "start": 2, "end": 2, "effort": 4, "note": "First set of captured angles"}, {"id": 3, "ph": "A", "name": "Build 3-5 angles per game, log telemetry", "owners": ["Jahongir", "Sardor A", "Sardor B"], "start": 3, "end": 3, "effort": 5, "note": "New angles in both games with telemetry logged"}, {"id": 4, "ph": "A", "name": "Angle-quality features", "owners": ["Arfin"], "start": 3, "end": 3, "effort": 3, "note": "Nine features: visibility, framing, motion"}, {"id": 5, "ph": "A", "name": "Angle scorer prototype", "owners": ["Arfin"], "start": 4, "end": 4, "effort": 4, "note": "Scorer run on the NorthStar log"}, {"id": 6, "ph": "A", "name": "Angle checklist and viewer mini-test", "owners": ["Sherzod"], "start": 3, "end": 4, "effort": 3, "note": "Rating checklist and first mini-test"}, {"id": 7, "ph": "A", "name": "Dataset v0", "owners": ["Islom"], "start": 3, "end": 4, "effort": 3, "note": "Tagged clips and CSVs with README"}, {"id": 8, "ph": "A", "name": "Team review, decide next phase", "owners": ["Tuguldur"], "start": 4, "end": 4, "effort": 2, "note": "Decision on the next phase"}, {"id": 9, "ph": "B", "name": "Shared camera rig for both games", "owners": ["Tuguldur"], "start": 5, "end": 6, "effort": 7, "note": "One rig used by NorthStar and FirstHand"}, {"id": 10, "ph": "B", "name": "Telemetry schema v1, 10 Hz, camera pose", "owners": ["Sardor B"], "start": 5, "end": 6, "effort": 6, "note": "Shared schema and logger, 10 Hz with camera pose"}, {"id": 11, "ph": "B", "name": "NorthStar rule-based director", "owners": ["Jahongir"], "start": 5, "end": 8, "effort": 8, "note": "Auto-director: trailing and wide shots, no line-of-action crossings"}, {"id": 12, "ph": "B", "name": "FirstHand angles and director", "owners": ["Sardor A"], "start": 5, "end": 10, "effort": 8, "note": "Close and over-the-shoulder angles plus auto-director; angles ready for midterm"}, {"id": 13, "ph": "B", "name": "Dataset v1: tagged clips and telemetry", "owners": ["Islom"], "start": 5, "end": 9, "effort": 6, "note": "Clips and CSVs tagged per angle; first batch at midterm"}, {"id": 14, "ph": "B", "name": "Rating protocol and round-1 ratings", "owners": ["Sherzod"], "start": 5, "end": 8, "effort": 5, "note": "Protocol in W5, first rated clips in W6"}, {"id": 15, "ph": "B", "name": "Scorer v1: real rig, weights from ratings", "owners": ["Arfin"], "start": 5, "end": 8, "effort": 5, "note": "Scorer on real camera poses, weights fitted to ratings"}, {"id": 16, "ph": "B", "name": "Learned ranker v0", "owners": ["Arfin"], "start": 8, "end": 10, "effort": 5, "note": "First ranker trained on round-1 ratings"}, {"id": 17, "ph": "B", "name": "Live auto-director in both games", "owners": ["Tuguldur", "All"], "start": 9, "end": 10, "effort": 4, "note": "Cameras switch live with no manual input"}, {"id": 18, "ph": "B", "name": "Midterm report and demo", "owners": ["All"], "start": 8, "end": 8, "effort": 3, "note": "Midterm report and demo: NorthStar director, scorer v1, first ratings"}, {"id": 19, "ph": "C", "name": "Fixes from midterm feedback", "owners": ["All"], "start": 9, "end": 9, "effort": 2, "note": "Issues from the midterm closed"}, {"id": 20, "ph": "C", "name": "Learned ranker v1 vs rule-based director", "owners": ["Arfin"], "start": 10, "end": 12, "effort": 4, "note": "Comparison of learned and rule-based director"}, {"id": 21, "ph": "C", "name": "Viewer user study (about 12 viewers)", "owners": ["Sherzod", "Islom"], "start": 11, "end": 13, "effort": 4, "note": "Viewers rate rule-based vs learned director"}, {"id": 22, "ph": "C", "name": "Polish and comfort tuning", "owners": ["Jahongir", "Sardor A", "Sardor B"], "start": 11, "end": 14, "effort": 3, "note": "Comfort tuning, bug fixes, clip cleanup"}, {"id": 23, "ph": "C", "name": "Final report", "owners": ["All"], "start": 12, "end": 14, "effort": 5, "note": "Final report"}, {"id": 24, "ph": "C", "name": "Final demo prep and rehearsal", "owners": ["Tuguldur", "All"], "start": 13, "end": 14, "effort": 2, "note": "Final demo ready and rehearsed"}];
+const PH = {A: {n: "Learn", w: "W1–4", v: "--ph-a"}, B: {n: "Build", w: "W5–10", v: "--ph-b"}, C: {n: "Evaluate and finish", w: "W9–14", v: "--ph-c"}};
+const TARGET = 70;
+const MILES = [{w: 4, t: "Phase decision"}, {w: 8, t: "Midterm", cls: "m7"}, {w: 14, t: "Final demo", end: true}];
+const N = 14;
+const PEOPLE = ["Arfin", "Tuguldur", "Jahongir", "Sardor A", "Sardor B", "Islom", "Sherzod"];
+const TOT = TASKS.reduce((a, t) => a + t.effort, 0);
+const cumAt = w => 100 * TASKS.reduce((a, t) => a + t.effort * Math.min(1, Math.max(0, (w - t.start + 1) / (t.end - t.start + 1))), 0) / TOT;
+const CUM = Array.from({length: N + 1}, (_, w) => cumAt(w));
+const share = ph => 100 * TASKS.filter(t => t.ph === ph).reduce((a, t) => a + t.effort, 0) / TOT;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+let sel = "All";
+const tip = document.getElementById("tip");
+const $ = id => document.getElementById(id);
+const ownersText = t => t.owners.map(o => o === "All" ? "Everyone" : o).join(", ");
+const wk = t => t.start === t.end ? `W${t.start}` : `W${t.start}–${t.end}`;
+const involves = t => sel === "All" || t.owners.includes("All") || t.owners.includes(sel);
+
+function stats() {
+  $("lede").textContent = "Weeks 1–4 were the learning phase. By the week 8 midterm: NorthStar auto-director, scorer v1, first ratings and dataset v1. Weeks 9–14 finish FirstHand, run the user study and write the final report.";
+  $("stats").innerHTML =
+    `<div class="stat"><span class="k">Planned done after learning (W4)</span><span class="v">${CUM[4].toFixed(0)}%</span><span class="s">Learning phase: ${share("A").toFixed(0)}% of the effort</span></div>` +
+    `<div class="stat midc"><span class="k">Planned done at midterm (W8)</span><span class="v">${CUM[8].toFixed(0)}%</span><span class="s">Weeks 5–8 add ${(CUM[8] - CUM[4]).toFixed(0)}% of all effort</span></div>` +
+    `<div class="stat"><span class="k">Left after midterm (W9–14)</span><span class="v">${(100 - CUM[8]).toFixed(0)}%</span><span class="s">FirstHand, user study, final report</span></div>`;
+}
+function chips() {
+  const el = $("chips");
+  el.innerHTML = `<span class="lbl">Highlight</span>` + ["All", ...PEOPLE].map(p => `<button class="chip" data-p="${p}" aria-pressed="${p === sel}">${p === "All" ? "Everyone" : p}</button>`).join("");
+  el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { sel = b.dataset.p; chips(); board(); }));
+}
+function board() {
+  let h = `<div class="midband"></div><span class="chipm mid-chip">Midterm · ${CUM[8].toFixed(0)}%</span>`;
+  h += `<div class="row head"><div class="lab"></div><div class="track weeks">${Array.from({length: N}, (_, i) => `<span class="${i === 7 ? "mid" : ""}">W${i + 1}</span>`).join("")}</div></div>`;
+  h += `<div class="row ms-row"><div class="lab"><div class="tn">Milestones</div></div><div class="track">${MILES.map(m => `<span class="ms ${m.cls || ""}" style="left:${(m.w - 0.5) / N * 100}%"></span><span class="msl ${m.end ? "end" : ""} ${m.before ? "before" : ""}" style="left:${m.end ? 100 : m.before ? m.w / N * 100 : (m.w - 0.5) / N * 100}%">${m.t}</span>`).join("")}</div></div>`;
+  for (const k of ["A", "B", "C"]) {
+    const p = PH[k];
+    h += `<div class="row phase"><div class="lab"><div class="ph-name"><i style="background:var(${p.v})"></i>${p.n} · ${p.w}</div><div class="ph-sub">${share(k).toFixed(0)}% of total effort</div></div><div class="track"></div></div>`;
+    for (const t of TASKS.filter(x => x.ph === k)) {
+      const len = t.end - t.start + 1;
+      h += `<div class="row task ${involves(t) ? "" : "dim"}"><div class="lab"><div class="tn">${esc(t.name)}</div><div class="to">${esc(ownersText(t))}</div></div>` +
+        `<div class="track"><div class="bar" tabindex="0" data-id="${t.id}" role="img" aria-label="${esc(t.name)}, ${esc(ownersText(t))}, ${wk(t)}" style="left:${(t.start - 1) / N * 100}%;width:calc(${len / N * 100}% - 4px);background:var(${p.v})"></div></div></div>`;
+    }
+  }
+  h += `<div class="row"><div class="lab curve-lab"><div class="tn">Planned progress</div><div class="to">cumulative % complete at the end of each week</div></div><div class="track curve-track" id="curve"></div></div>`;
+  $("board").innerHTML = h;
+  $("board").querySelectorAll(".bar").forEach(b => {
+    const t = TASKS.find(x => x.id == b.dataset.id);
+    const show = (x, y) => { tip.innerHTML = `<b>${esc(t.name)}</b><span class="m">${wk(t)} · ${esc(ownersText(t))}</span><span>${esc(t.note)}</span>`; place(x, y); };
+    b.addEventListener("pointermove", e => show(e.clientX, e.clientY));
+    b.addEventListener("pointerleave", () => tip.hidden = true);
+    b.addEventListener("focus", () => { const r = b.getBoundingClientRect(); show(r.left + r.width / 2, r.bottom); });
+    b.addEventListener("blur", () => tip.hidden = true);
+  });
+  curve();
+}
+function place(x, y) {
+  tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let l = x + 14, t = y + 16;
+  if (l + r.width > innerWidth - 8) l = x - r.width - 14;
+  if (t + r.height > innerHeight - 8) t = y - r.height - 16;
+  tip.style.left = Math.max(8, l) + "px"; tip.style.top = Math.max(8, t) + "px";
+}
+function curve() {
+  const host = $("curve");
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const W = host.clientWidth, H = host.clientHeight, top = 24, bot = 14;
+  const x = i => W * i / N, y = v => top + (1 - v / 100) * (H - top - bot);
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+  svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `Planned cumulative progress by week, reaching ${TARGET} percent at week 8`);
+  const line = css("--curve"), mute = css("--ink-3"), rule = css("--rule"), mi = css("--mid-ink");
+  const mk = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+  for (const v of [0, 50, 100]) { mk("line", {x1: 0, x2: W, y1: y(v), y2: y(v), stroke: rule, "stroke-width": 1}) }
+  mk("line", {x1: 0, x2: W, y1: y(TARGET), y2: y(TARGET), stroke: mi, "stroke-width": 1.2, "stroke-dasharray": "5 4"});
+  mk("text", {x: 6, y: y(TARGET) - 5, "font-size": 11.5, fill: mi, "font-family": "IBM Plex Sans, sans-serif", "font-weight": 600}, `${TARGET}% target at midterm`);
+  const pts = CUM.map((v, i) => [x(i), y(v)]);
+  mk("path", {d: `M${pts.map(p => p.join(",")).join(" L")} L${W},${y(0)} L0,${y(0)} Z`, fill: line, "fill-opacity": 0.07});
+  mk("polyline", {points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: line, "stroke-width": 2.2, "stroke-linejoin": "round", "stroke-linecap": "round"});
+  CUM.forEach((v, i) => { if (!i) return; mk("circle", {cx: x(i), cy: y(v), r: i === 4 || i === 8 || i === 14 ? 5 : 3.2, fill: line, stroke: css("--surface"), "stroke-width": 2}); });
+  for (const i of [4, 8, 14]) mk("text", {x: x(i) + (i === 14 ? -10 : 0), y: y(CUM[i]) + (i === 8 ? 20 : -9), "text-anchor": i === 14 ? "end" : "middle", "font-size": 12.5, "font-weight": 600, fill: css("--ink"), "font-family": "IBM Plex Sans, sans-serif"}, CUM[i].toFixed(0) + "%");
+  const cross = mk("line", {y1: top - 6, y2: H - bot, stroke: mute, "stroke-width": 1, "stroke-dasharray": "3 3", visibility: "hidden"});
+  const hit = mk("rect", {x: 0, y: 0, width: W, height: H, fill: "transparent"});
+  hit.addEventListener("pointermove", e => {
+    const r = svg.getBoundingClientRect();
+    const i = Math.min(N, Math.max(1, Math.round((e.clientX - r.left) / r.width * N)));
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    const active = TASKS.filter(t => t.start <= i && t.end >= i).length;
+    tip.innerHTML = `<b>End of W${i}: ${CUM[i].toFixed(0)}% complete</b><span class="m">${active} task${active === 1 ? "" : "s"} running that week</span>`;
+    place(e.clientX, e.clientY);
+  });
+  hit.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+  host.innerHTML = ""; host.appendChild(svg);
+}
+function fit(force) {
+  const frame = $("frame"), stage = $("stage"), sizer = $("sizer");
+  const s = force || Math.max(0.5, frame.clientWidth / 1920);
+  sizer.style.width = 1920 * s + "px"; sizer.style.height = 1080 * s + "px";
+  stage.style.transform = s === 1 ? "none" : `scale(${s})`;
+}
+function all() { stats(); chips(); board(); fit(); }
+all();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { fit(); }, 100); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(board, 30));
+new MutationObserver(() => setTimeout(board, 30)).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+</script>

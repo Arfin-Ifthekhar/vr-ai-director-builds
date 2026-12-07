@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VR AI Director — Quick Start</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root { --ink:#18222e; --soft:#5d6873; --red:#dc3347; --line:#e3e6ea; --tint:#fbf1f2; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--ink); font: 10.5pt/1.5 -apple-system, "Helvetica Neue", "Segoe UI", Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1 { font-size: 30pt; line-height:1.05; letter-spacing:-.03em; margin: 0 0 8px; }
+  h1 .r { color: var(--red); }
+  .kicker { color: var(--red); font-size: 8.5pt; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 10px; }
+  .lead { color: var(--soft); font-size: 12pt; margin: 0 0 18px; max-width: 150mm; }
+  h2 { font-size: 15pt; margin: 0 0 6px; display:flex; align-items:center; gap:10px; letter-spacing:-.01em; }
+  h2 .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--red); color:#fff; font-size: 11pt; display:grid; place-items:center; }
+  .step { margin: 0 0 20px; }
+  .keep { break-inside: avoid; }
+  h2 { break-after: avoid; }
+  .step > p:first-of-type, .step > ol { break-before: avoid; }
+  .step p, .step li { margin: 0 0 5px; }
+  ol, ul { margin: 4px 0 8px; padding-left: 20px; }
+  b.ui { font-weight: 650; background: #f1f3f5; border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; white-space: nowrap; }
+  figure { margin: 10px 0 0; break-inside: avoid; }
+  figure img { display:block; max-width:86%; max-height: 92mm; border: 1px solid var(--line); border-radius: 10px; }
+  figcaption { color: var(--soft); font-size: 8.5pt; margin-top: 5px; }
+  .half img { max-width: 52%; }
+  .small img { max-width: 42%; }
+  .site img { max-width: 72%; }
+  .note { background: var(--tint); border-left: 3px solid var(--red); border-radius: 6px; padding: 8px 12px; margin: 8px 0 0; font-size: 9.5pt; }
+  .tip { background: #f2f6f8; border-left: 3px solid #5d7f91; border-radius: 6px; padding: 8px 12px; margin: 8px 0 0; font-size: 9.5pt; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 0 0 22px; }
+  .box h3 { margin: 0 0 6px; font-size: 11.5pt; }
+  .box ul { margin: 0; }
+  .map { display:grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 22px; }
+  .map div { border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font-size: 8.5pt; color: var(--soft); }
+  .map b { display:block; color: var(--ink); font-size: 9.5pt; }
+  .pb { break-before: page; }
+  table { width:100%; border-collapse: collapse; font-size: 9.5pt; }
+  td { border-top: 1px solid var(--line); padding: 6px 6px 6px 0; vertical-align: top; }
+  td:first-child { width: 38%; font-weight: 650; }
+  footer { color: var(--soft); font-size: 8pt; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="kicker">VR AI Director 0.4.8 · Player guide</div>
+<h1>From download to <span class="r">live on YouTube</span></h1>
+<p class="lead">Ten short steps. You install the app, set up a game, add your YouTube stream key, then launch the game and go live. The AI director picks the camera angles your viewers see.</p>
+
+<div class="map">
+  <div><b>1–2</b>Download &amp; install</div>
+  <div><b>3–4</b>Open the app, set up a game</div>
+  <div><b>5</b>Connect the headset</div>
+  <div><b>6–7</b>YouTube stream key</div>
+  <div><b>8–10</b>Launch, go live, end</div>
+</div>
+
+<div class="box">
+  <h3>Before you start</h3>
+  <ul>
+    <li>A <b>Windows 11 (64-bit)</b> PC with an NVIDIA, AMD or Intel graphics card.</li>
+    <li>Your VR headset and its PC app: <b>Meta Quest Link</b>, <b>SteamVR</b> or <b>Virtual Desktop</b>.</li>
+    <li>A <b>YouTube channel with live streaming turned on</b>. If you have never streamed before, YouTube can take up to 24 hours to turn it on, so do this a day early.</li>
+  </ul>
+</div>
+
+<div class="step">
+  <h2><span class="n">1</span>Download the app</h2>
+  <p>On your Windows PC, open <b>download.vr-ai-director.workers.dev</b> and click <b class="ui">Download VR AI Director 0.4.8</b>. You get one file: <b>VR-AI-Director-Setup-0.4.8.exe</b> (about 73 MB).</p>
+  <figure class="site"><img src="img/site-top.png" alt="Download page"><figcaption>The download page.</figcaption></figure>
+</div>
+
+<div class="step">
+  <h2><span class="n">2</span>Install it</h2>
+  <ol>
+    <li>Open the downloaded <b>VR-AI-Director-Setup-0.4.8.exe</b>.</li>
+    <li>This is an unsigned testing build, so Windows may show <b>“Windows protected your PC”</b>. Click <b class="ui">More info</b>, then <b class="ui">Run anyway</b>.</li>
+    <li>Follow the installer. It already contains everything the app needs, so it works offline.</li>
+    <li>Open <b>VR AI Director</b> from the Start menu.</li>
+  </ol>
+</div>
+
+<div class="step">
+  <h2><span class="n">3</span>Follow the “Get started” list</h2>
+  <p>The app opens on <b>Studio</b>. The <b>Get started</b> card lists every step of this guide and ticks each one off by itself. Each row has a button that takes you to the right page.</p>
+  <p><b class="ui">Sign in</b> with Google is optional. It only keeps your session history on every PC you use.</p>
+  <figure><img src="img/studio-start.png" alt="Studio with the Get started checklist"><figcaption>Studio, the first screen you see.</figcaption></figure>
+</div>
+
+<div class="step keep">
+  <h2><span class="n">4</span>Set up a game</h2>
+  <ol>
+    <li>Click <b class="ui">Game library</b> in the left menu.</li>
+    <li>Click <b class="ui">Select game</b> on a game marked <b>Supported</b> (for example VGun or North Star).</li>
+    <li>Click <b class="ui">Download and set up</b>. A progress bar shows each step. The app checks every file before it uses it.</li>
+    <li>When it says <b>“… is ready”</b>, you can launch it. You only do this once per game.</li>
+  </ol>
+  <figure><img src="img/library.png" alt="Game library"><figcaption>Game library with VGun selected.</figcaption></figure>
+</div>
+
+<div class="step">
+  <h2><span class="n">5</span>Connect your headset</h2>
+  <p>Start your headset’s PC app (<b>Meta Quest Link</b>, <b>SteamVR</b> or <b>Virtual Desktop</b>), put the headset on and make sure it is connected to the PC. The <b class="ui">Headset</b> page in the app shows whether it is found.</p>
+  <div class="tip">If you launch a game without a headset, the app warns you with <b>“Connect your headset first”</b>. Choose <b class="ui">Open Headset page</b> to fix it, or <b class="ui">Launch anyway</b> to continue.</div>
+</div>
+
+<div class="step">
+  <h2><span class="n">6</span>Get your stream key from YouTube</h2>
+  <ol>
+    <li>On the PC, open <b>studio.youtube.com</b> in a web browser and sign in. (The YouTube phone app doesn’t show stream keys.)</li>
+    <li>Click <b>Create → Go live</b>, then choose <b>Stream</b>.</li>
+    <li>Set the <b>title</b> and <b>visibility</b> (Public, Unlisted or Private). Keep <b>Auto-start</b> turned on.</li>
+    <li>Copy the <b>Stream key</b>. Don’t copy the Stream URL; the app fills that in for you.</li>
+  </ol>
+  <div class="note"><b>Keep the stream key secret.</b> Anyone who has it can stream to your channel. If it leaks, reset it in YouTube Studio.</div>
+</div>
+
+<div class="step keep">
+  <h2><span class="n">7</span>Paste the key into the app</h2>
+  <ol>
+    <li>Click <b class="ui">Broadcast</b> in the left menu and open the <b>Stream key</b> tab.</li>
+    <li>Paste the key into <b>Stream key</b> and click <b class="ui">Save stream key</b>.</li>
+    <li>The box then says <b>“A key is saved in Windows protected storage.”</b> You only need to do this once.</li>
+  </ol>
+  <figure class="half"><img src="img/broadcast-saved.png" alt="Broadcast stream key card"><figcaption>Broadcast → Stream key, after the key is saved.</figcaption></figure>
+</div>
+
+<div class="step keep">
+  <h2><span class="n">8</span>Launch the game</h2>
+  <ol>
+    <li>In <b class="ui">Game library</b>, click <b class="ui">Launch</b> on your game (or <b class="ui">Launch</b> on the Studio checklist).</li>
+    <li>The game opens and the app switches to <b>Studio</b>. Within a few seconds it connects to the game’s AI director and starts capturing the game’s window.</li>
+    <li>Check that <b>Program preview</b> shows your game. The top of Studio now has <b class="ui">Stop game</b> and <b class="ui">Go live</b>.</li>
+  </ol>
+  <figure class="small"><img src="img/library-ready.png" alt="Game ready to launch"><figcaption>A set-up game shows Launch.</figcaption></figure>
+  <figure><img src="img/studio-running.png" alt="Studio while the game runs"><figcaption>Studio while the game is running.</figcaption></figure>
+  <div class="tip">If you see <b>“AI director didn’t connect”</b>, wait for the game’s menu to appear, then click <b class="ui">Retry connection</b> in Studio.</div>
+</div>
+
+<div class="step keep">
+  <h2><span class="n">9</span>Go live</h2>
+  <ol>
+    <li>Click <b class="ui">Go live</b> in Studio (or <b class="ui">Review &amp; go live</b> on the Broadcast page).</li>
+    <li>The <b>Go live review</b> checks your setup. Every row should show a green tick: game &amp; director, program preview, hardware encoder, video output and stream key.</li>
+    <li>Click <b class="ui">Go live</b>. With Auto-start on, YouTube goes live as soon as the video arrives. Open your stream in YouTube Studio to check it.</li>
+  </ol>
+  <figure class="half"><img src="img/review.png" alt="Go live review"><figcaption>The Go live review, with everything ready.</figcaption></figure>
+</div>
+
+<div class="step keep">
+  <h2><span class="n">10</span>You’re live, and how to end</h2>
+  <p>While you’re live, the last checklist row says <b>“You’re live. Viewers see the AI-directed camera.”</b> and the button at the top changes to <b class="ui">End stream</b>.</p>
+  <ul>
+    <li>Click <b class="ui">End stream</b> to stop streaming.</li>
+    <li>Click <b class="ui">Stop game</b> to close the game. The session is saved under <b>Sessions</b>.</li>
+  </ul>
+  <figure><img src="img/studio-live.png" alt="Studio while live"><figcaption>Studio while you’re live.</figcaption></figure>
+</div>
+
+<div class="step">
+  <h2>If something goes wrong</h2>
+  <table>
+    <tr><td>“Can’t go live yet”</td><td>Open <b class="ui">System health</b> to see what isn’t ready. Use <b class="ui">Copy diagnostics</b> and send it to the developer.</td></tr>
+    <tr><td>“AI director didn’t connect”</td><td>Wait until the game’s menu shows, then click <b class="ui">Retry connection</b> in Studio. The game window is still captured, so you can still go live.</td></tr>
+    <tr><td>“That doesn’t look like a stream key”</td><td>You copied the Stream URL. Copy the <b>Stream key</b> field in YouTube Studio instead.</td></tr>
+    <tr><td>The game opens without VR</td><td>Start Meta Quest Link, SteamVR or Virtual Desktop and connect the headset before you launch.</td></tr>
+    <tr><td>Anything else</td><td>Open <b class="ui">Settings</b> → <b>Log history</b>, click <b class="ui">Copy log</b> and send it to the developer.</td></tr>
+  </table>
+</div>
+
+<footer>VR AI Director 0.4.8 is a Windows testing build. YouTube streaming hasn’t been confirmed yet on laptops that have both Intel and NVIDIA graphics. Screenshots are the app’s own screens, shown with sample data.</footer>
+
+</body>
+</html>

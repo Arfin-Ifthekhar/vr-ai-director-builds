@@ -1,0 +1,25 @@
+id,phase,task,owners,start_week,end_week,effort_points,deliverable,planned_cumulative_pct_at_end_of_task
+1,Learn (W1-4),"Unity setup, both projects running",All,1,1,4,Both games open and playable,3.8
+2,Learn (W1-4),Camera theory and capture of each angle type,Tuguldur; All,2,2,4,First set of captured angles,7.6
+3,Learn (W1-4),"Build 3-5 angles per game, log telemetry",Jahongir; Sardor A; Sardor B,3,3,5,New angles in both games with telemetry logged,18.1
+4,Learn (W1-4),Angle-quality features,Arfin,3,3,3,"Nine features: visibility, framing, motion",18.1
+5,Learn (W1-4),Angle scorer prototype,Arfin,4,4,4,Scorer run on the NorthStar log,26.7
+6,Learn (W1-4),Angle checklist and viewer mini-test,Sherzod,3,4,3,Rating checklist and first mini-test,26.7
+7,Learn (W1-4),Dataset v0,Islom,3,4,3,Tagged clips and CSVs with README,26.7
+8,Learn (W1-4),"Team review, decide next phase",Tuguldur,4,4,2,Decision on the next phase,26.7
+9,Build (W5-10),Shared camera rig for both games,Tuguldur,5,6,7,One rig used by NorthStar and FirstHand,52.4
+10,Build (W5-10),"Telemetry schema v1, 10 Hz, camera pose",Sardor B,5,6,6,"Shared schema and logger, 10 Hz with camera pose",52.4
+11,Build (W5-10),NorthStar rule-based director,Jahongir,5,8,8,"Auto-director: trailing and wide shots, no line-of-action crossings",70.3
+12,Build (W5-10),FirstHand angles and director,Sardor A,5,10,8,Close and over-the-shoulder angles plus auto-director; angles ready for midterm,84.1
+13,Build (W5-10),Dataset v1: tagged clips and telemetry,Islom,5,9,6,Clips and CSVs tagged per angle; first batch at midterm,78.1
+14,Build (W5-10),Rating protocol and round-1 ratings,Sherzod,5,8,5,"Protocol in W5, first rated clips in W6",70.3
+15,Build (W5-10),"Scorer v1: real rig, weights from ratings",Arfin,5,8,5,"Scorer on real camera poses, weights fitted to ratings",70.3
+16,Build (W5-10),Learned ranker v0,Arfin,8,10,5,First ranker trained on round-1 ratings,84.1
+17,Build (W5-10),Live auto-director in both games,Tuguldur; All,9,10,4,Cameras switch live with no manual input,84.1
+18,Build (W5-10),Midterm report and demo,All,8,8,3,"Midterm report and demo: NorthStar director, scorer v1, first ratings",70.3
+19,Evaluate and finish (W9-14),Fixes from midterm feedback,All,9,9,2,Issues from the midterm closed,78.1
+20,Evaluate and finish (W9-14),Learned ranker v1 vs rule-based director,Arfin,10,12,4,Comparison of learned and rule-based director,92.2
+21,Evaluate and finish (W9-14),Viewer user study (about 12 viewers),Sherzod; Islom,11,13,4,Viewers rate rule-based vs learned director,96.7
+22,Evaluate and finish (W9-14),Polish and comfort tuning,Jahongir; Sardor A; Sardor B,11,14,3,"Comfort tuning, bug fixes, clip cleanup",100.0
+23,Evaluate and finish (W9-14),Final report,All,12,14,5,Final report,100.0
+24,Evaluate and finish (W9-14),Final demo prep and rehearsal,Tuguldur; All,13,14,2,Final demo ready and rehearsed,100.0

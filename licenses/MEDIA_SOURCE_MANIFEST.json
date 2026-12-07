@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "binaryRelease": "OBS Studio 33.0.1 Windows x64",
+  "obsDepsVersion": "2026-10-23",
+  "sources": [
+    {
+      "name": "obs-studio",
+      "revision": "33.0.1",
+      "revisionType": "release",
+      "url": "https://github.com/obsproject/obs-studio/releases/download/33.0.1/OBS-Studio-33.0.1-Sources.tar.gz",
+      "sha256": "c8d3a8f69a0f17970ac0a8f2a2462f1bc4dacd324f6da0c4b408d442d4798913",
+      "fileName": "OBS-Studio-33.0.1-Sources.tar.gz",
+      "recipe": "OBS release source"
+    },
+    {
+      "name": "obs-deps",
+      "revision": "2026-10-23",
+      "revisionType": "tag",
+      "url": "https://github.com/obsproject/obs-deps/archive/refs/tags/2026-10-23.tar.gz",
+      "sha256": "5f46d2b7199bc1b26902a8414e0009c587c9abf083e29e075aba0af934008915",
+      "fileName": "obs-deps-2026-10-23.tar.gz",
+      "recipe": "OBS CMakePresets.json windows-x64 prebuilt version; contains build recipes, patches and licenses"
+    },
+    {
+      "name": "libvpl",
+      "revision": "025d43d086a3e663184cb49febe86152bf05409f",
+      "revisionType": "git",
+      "url": "https://codeload.github.com/intel/libvpl/tar.gz/025d43d086a3e663184cb49febe86152bf05409f",
+      "sha256": "5314d04c5894fe0b464d1afe1c356d34a4685e9e8e08fa30ddff3392d0e7de41",
+      "fileName": "libvpl.tar.gz",
+      "recipe": "obs-deps/deps.windows/70-vpl.ps1"
+    },
+    {
+      "name": "amf",
+      "revision": "afed28d37aca1938da2eedc50599bb3535a987ec",
+      "revisionType": "git",
+      "url": "https://codeload.github.com/GPUOpen-LibrariesAndSDKs/AMF/tar.gz/afed28d37aca1938da2eedc50599bb3535a987ec",
+      "sha256": "79ca6faacc982a49a23be0b3a58c4e57e8dc5c8f87b59605831ee77412e8a5b4",
+      "fileName": "amf.tar.gz",
+      "recipe": "obs-deps/deps.ffmpeg/80-amf.ps1"
+    },
+    {
+      "name": "ffmpeg",
+      "revision": "38b88335f99e76ed89ff3c93f877fdefce736c13",
+      "revisionType": "git",
+      "url": "https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/38b88335f99e76ed89ff3c93f877fdefce736c13",
+      "sha256": "2ae7e42343cfffb811d15cfe98b6d005f082595fcdf034d30a4ff90cfed9f9c6",
+      "fileName": "ffmpeg.tar.gz",
+      "recipe": "obs-deps/deps.ffmpeg/99-ffmpeg.ps1"
+    },
+    {
+      "name": "curl",
+      "revision": "57495c64871d18905a0941db9196ef90bafe9a29",
+      "revisionType": "git",
+      "url": "https://codeload.github.com/curl/curl/tar.gz/57495c64871d18905a0941db9196ef90bafe9a29",
+      "sha256": "0c7df3d2730de54d3e8eaa557c04ba60c5b68dab7a3904afd45b8de2bb72dc47",
+      "fileName": "curl.tar.gz",
+      "recipe": "obs-deps/deps.windows/30-curl.ps1"
+    },
+    {
+      "name": "zlib",
+      "revision": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+      "revisionType": "git",
+      "url": "https://codeload.github.com/madler/zlib/tar.gz/51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+      "sha256": "d9e270d46252734aa49770fbc544125391617956266f220bd63216c834f3a522",
+      "fileName": "zlib.tar.gz",
+      "recipe": "obs-deps/deps.ffmpeg/10-zlib.ps1"
+    },
+    {
+      "name": "x264",
+      "revision": "eaa68fad9e5d201d42fde51665f2d137ae96baf0",
+      "revisionType": "git",
+      "url": "https://codeload.github.com/mirror/x264/tar.gz/eaa68fad9e5d201d42fde51665f2d137ae96baf0",
+      "sha256": "580f07f08af23768074e5346bdf32c77b68b4d4e614f4998ea869b02fc29714d",
+      "fileName": "x264.tar.gz",
+      "recipe": "obs-deps/deps.ffmpeg/40-x264.ps1"
+    },
+    {
+      "name": "opus",
+      "revision": "ddbe48383984d56acd9e1ab6a090c54ca6b735a6",
+      "revisionType": "git",
+      "url": "https://codeload.github.com/xiph/opus/tar.gz/ddbe48383984d56acd9e1ab6a090c54ca6b735a6",
+      "sha256": "18e9d9e26565e279753aafb6823a482ef85ea9fddbfdcdbff8fd095b12dd96b6",
+      "fileName": "opus.tar.gz",
+      "recipe": "obs-deps/deps.ffmpeg/20-opus.ps1"
+    },
+    {
+      "name": "ogg",
+      "revision": "fa80aae9d50096160f2b56ada35527d7aee3f746",
+      "revisionType": "git",
+      "url": "https://codeload.github.com/xiph/ogg/tar.gz/fa80aae9d50096160f2b56ada35527d7aee3f746",
+      "sha256": "e6a3581e2e09679ae3bce702dcc1f310207bad69600abce3e741214bb749e370",
+      "fileName": "ogg.tar.gz",
+      "recipe": "obs-deps/deps.ffmpeg/30-libogg.ps1"
+    },
+    {
+      "name": "vorbis",
+      "revision": "2eac96b03ff67953354cb0a649c08aa3a23267ef",
+      "revisionType": "git",
+      "url": "https://gitlab.xiph.org/xiph/vorbis/-/archive/2eac96b03ff67953354cb0a649c08aa3a23267ef/vorbis-2eac96b03ff67953354cb0a649c08aa3a23267ef.tar.gz",
+      "sha256": "a9323a23ef91e087504152764e3e50a845daf2b469713455689ff6bdc60d3514",
+      "fileName": "vorbis.tar.gz",
+      "recipe": "obs-deps/deps.ffmpeg/30-libvorbis.ps1"
+    },
+    {
+      "name": "libvpx",
+      "revision": "v1.14.1",
+      "revisionType": "tag",
+      "url": "https://github.com/webmproject/libvpx/archive/refs/tags/v1.14.1.zip",
+      "sha256": "f40e4c7e7b4025d18be17a8225f8be2f26b349715399cd36c2de573fe976dfd7",
+      "fileName": "libvpx.zip",
+      "recipe": "obs-deps/deps.ffmpeg/30-libvpx.ps1"
+    },
+    {
+      "name": "svt-av1",
+      "revision": "6e69def4ec283fe0b71195671245c3b768bebdef",
+      "revisionType": "git",
+      "url": "https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/6e69def4ec283fe0b71195671245c3b768bebdef/SVT-AV1-6e69def4ec283fe0b71195671245c3b768bebdef.tar.gz",
+      "sha256": "8c7921e9f44f1dc18d51351fe353e6c86de306cc9e7e159a4d479dfc01456d6d",
+      "fileName": "svt-av1.tar.gz",
+      "recipe": "obs-deps/deps.ffmpeg/30-svt-av1.ps1"
+    },
+    {
+      "name": "aom",
+      "revision": "d772e334cc724105040382a977ebb10dfd393293",
+      "revisionType": "git",
+      "url": "https://aomedia.googlesource.com/aom/+archive/d772e334cc724105040382a977ebb10dfd393293.tar.gz",
+      "sha256": "52a4a56ebc832ca5b65796f2e6d68ed9ad99f381fcf1e4f480f50510833003a4",
+      "fileName": "aom.tar.gz",
+      "recipe": "obs-deps/deps.ffmpeg/40-aom.ps1"
+    },
+    {
+      "name": "libtheora",
+      "revision": "1.1.1",
+      "revisionType": "release",
+      "url": "https://ftp.osuosl.org/pub/xiph/releases/theora/libtheora-1.1.1.zip",
+      "sha256": "f644fef154f7a80e7258c8baec5c510f594d720835855cddce322b924934ba36",
+      "fileName": "libtheora.zip",
+      "recipe": "obs-deps/deps.ffmpeg/50-libtheora.ps1"
+    },
+    {
+      "name": "lame",
+      "revision": "3.100",
+      "revisionType": "release",
+      "url": "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz",
+      "sha256": "ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e",
+      "fileName": "lame.tar.gz",
+      "recipe": "obs-deps/deps.ffmpeg/60-lame.ps1"
+    },
+    {
+      "name": "mbedtls",
+      "revision": "c765c831e5c2a0971410692f92f7a81d6ec65ec2",
+      "revisionType": "git",
+      "url": "https://codeload.github.com/Mbed-TLS/mbedtls/tar.gz/c765c831e5c2a0971410692f92f7a81d6ec65ec2",
+      "sha256": "0f050462eabf814c7e3b37825efc4d8dd1caf6a3b3eeb350705ad818d6ca770a",
+      "fileName": "mbedtls.tar.gz",
+      "recipe": "obs-deps/deps.ffmpeg/60-mbedtls.ps1"
+    },
+    {
+      "name": "srt",
+      "revision": "v1.5.2",
+      "revisionType": "tag",
+      "url": "https://github.com/Haivision/srt/archive/refs/tags/v1.5.2.zip",
+      "sha256": "2686f75533bd53ec917dab6129186b124b4d105eadaa6a84e83719ac3b5ae6bd",
+      "fileName": "srt.zip",
+      "recipe": "obs-deps/deps.ffmpeg/60-srt.ps1"
+    },
+    {
+      "name": "librist",
+      "revision": "809390b3b75a259a704079d0fb4d8f1b5f7fa956",
+      "revisionType": "git",
+      "url": "https://code.videolan.org/rist/librist/-/archive/809390b3b75a259a704079d0fb4d8f1b5f7fa956/librist-809390b3b75a259a704079d0fb4d8f1b5f7fa956.tar.gz",
+      "sha256": "fd725c491e4a72d7d2620adc1127355536bf01e1c8ffc874d32be42a822f8117",
+      "fileName": "librist.tar.gz",
+      "recipe": "obs-deps/deps.ffmpeg/70-librist.ps1"
+    },
+    {
+      "name": "rnnoise",
+      "revision": "2938bcf94a2fe3f850df542f5de3996905059c97",
+      "revisionType": "git",
+      "url": "https://codeload.github.com/xiph/rnnoise/tar.gz/2938bcf94a2fe3f850df542f5de3996905059c97",
+      "sha256": "c0e77e0f5b351a78e2b7d1edcd70c960d0db19c48ed707febf3d131e07828910",
+      "fileName": "rnnoise.tar.gz",
+      "recipe": "obs-deps/deps.windows/30-rnnoise.ps1"
+    },
+    {
+      "name": "speexdsp",
+      "revision": "1b28a0f61bc31162979e1f26f3981fc3637095c8",
+      "revisionType": "git",
+      "url": "https://codeload.github.com/xiph/speexdsp/tar.gz/1b28a0f61bc31162979e1f26f3981fc3637095c8",
+      "sha256": "59a53188f6d6ca2b48752f533523986a0604d2526eb50789b8fb09aa6b12645f",
+      "fileName": "speexdsp.tar.gz",
+      "recipe": "obs-deps/deps.windows/30-speexdsp.ps1"
+    }
+  ]
+}

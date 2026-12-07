@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VRAIDetector.App/VRAIDetector.App.csproj" />
+    <Project Path="src/VRAIDetector.Core/VRAIDetector.Core.csproj" />
+    <Project Path="src/VRAIDetector.GameIntegration/VRAIDetector.GameIntegration.csproj" />
+    <Project Path="src/VRAIDetector.Media/VRAIDetector.Media.csproj" />
+    <Project Path="src/VRAIDetector.Services/VRAIDetector.Services.csproj" />
+    <Project Path="src/VRAIDirector.GameBuilder/VRAIDirector.GameBuilder.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VRAIDetector.App.Tests/VRAIDetector.App.Tests.csproj" />
+    <Project Path="tests/VRAIDetector.GameIntegration.Tests/VRAIDetector.GameIntegration.Tests.csproj" />
+    <Project Path="tests/VRAIDetector.Media.Tests/VRAIDetector.Media.Tests.csproj" />
+    <Project Path="tests/VRAIDetector.Services.Tests/VRAIDetector.Services.Tests.csproj" />
+    <Project Path="tests/VRAIDirector.GameBuilder.Tests/VRAIDirector.GameBuilder.Tests.csproj" />
+  </Folder>
+</Solution>

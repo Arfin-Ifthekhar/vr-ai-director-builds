@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../VRAIDetector.Core/VRAIDetector.Core.csproj" />
+    <InternalsVisibleTo Include="VRAIDetector.GameIntegration.Tests" />
+  </ItemGroup>
+</Project>

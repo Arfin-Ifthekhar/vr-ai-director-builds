@@ -1,0 +1,197 @@
+[
+  {
+    "name": "01_studio",
+    "title": "Studio",
+    "detail": "Program preview, camera angles, live controls, local performance and dock"
+  },
+  {
+    "name": "02_library",
+    "title": "Game library",
+    "detail": "Supported catalog, ready state, game details and launch actions"
+  },
+  {
+    "name": "03_director",
+    "title": "AI director",
+    "detail": "Style selection, camera smoothing and director decision history"
+  },
+  {
+    "name": "04_camera_rules",
+    "title": "Camera rules",
+    "detail": "Enabled angles, manual selection and geometry entry point"
+  },
+  {
+    "name": "05_behavior",
+    "title": "Director behavior",
+    "detail": "Horizon, visibility, event priority and fallback controls"
+  },
+  {
+    "name": "06_presets",
+    "title": "Director presets",
+    "detail": "Action, exploration and conversation presets"
+  },
+  {
+    "name": "07_audio",
+    "title": "Audio mixer",
+    "detail": "Independent channels, volume, mute, meters and master output"
+  },
+  {
+    "name": "08_devices",
+    "title": "Audio devices",
+    "detail": "Application capture, headset microphone and monitoring"
+  },
+  {
+    "name": "09_processing",
+    "title": "Audio processing",
+    "detail": "Noise suppression, limiter, voice priority and disconnect behavior"
+  },
+  {
+    "name": "10_broadcast",
+    "title": "Broadcast details",
+    "detail": "Metadata, visibility, category and channel preview"
+  },
+  {
+    "name": "11_output",
+    "title": "Broadcast output",
+    "detail": "720p30 floor, encoder, bitrate, reconnect and local recording"
+  },
+  {
+    "name": "12_channel",
+    "title": "YouTube channel",
+    "detail": "Account state, permissions, channel switching and disconnect"
+  },
+  {
+    "name": "13_sessions",
+    "title": "Session library",
+    "detail": "History, recording status, filtering and session reports"
+  },
+  {
+    "name": "14_empty",
+    "title": "Empty state",
+    "detail": "A useful starting point for a new broadcast"
+  },
+  {
+    "name": "15_health",
+    "title": "System health",
+    "detail": "Local latency, frame cadence, pipeline and recovery states"
+  },
+  {
+    "name": "16_settings",
+    "title": "General settings",
+    "detail": "Readiness checks, notifications, restoration and recording"
+  },
+  {
+    "name": "17_appearance",
+    "title": "Appearance & accessibility",
+    "detail": "Light materials, reduced transparency, reduced motion and larger text"
+  },
+  {
+    "name": "18_shortcuts",
+    "title": "Keyboard shortcuts",
+    "detail": "Direct access to cameras, automation, search and microphone"
+  },
+  {
+    "name": "19_storage",
+    "title": "Local storage",
+    "detail": "Recording location, reports, export and reset preferences"
+  },
+  {
+    "name": "20_account",
+    "title": "Creator account",
+    "detail": "Personal workspace, YouTube link and product information"
+  },
+  {
+    "name": "21_screen_map",
+    "title": "Screen map",
+    "detail": "All primary pages and interaction states in one place"
+  },
+  {
+    "name": "22_components",
+    "title": "Design system",
+    "detail": "Actions, status, switches, sliders, material and icon family"
+  },
+  {
+    "name": "23_onboarding",
+    "title": "Welcome & onboarding",
+    "detail": "First-run introduction and setup sequence"
+  },
+  {
+    "name": "24_preflight",
+    "title": "Preflight checks",
+    "detail": "Game, video, local delay, audio and channel readiness"
+  },
+  {
+    "name": "25_connect",
+    "title": "Connect YouTube",
+    "detail": "Account selection and authorization handoff preview"
+  },
+  {
+    "name": "26_camera_sheet",
+    "title": "Camera geometry",
+    "detail": "Field of view, distance and wall avoidance"
+  },
+  {
+    "name": "27_network",
+    "title": "Network recovery",
+    "detail": "Preserve the local preview during a YouTube interruption"
+  },
+  {
+    "name": "28_device_error",
+    "title": "Device recovery",
+    "detail": "Replace an unavailable microphone without losing game audio"
+  },
+  {
+    "name": "29_performance",
+    "title": "Performance recovery",
+    "detail": "Reduce spectator effects while preserving the quality floor"
+  },
+  {
+    "name": "30_end_stream",
+    "title": "End-stream confirmation",
+    "detail": "Explicit confirmation and recording summary"
+  },
+  {
+    "name": "31_delete",
+    "title": "Removal confirmation",
+    "detail": "Clear destructive action and retained local recordings"
+  },
+  {
+    "name": "32_go_live",
+    "title": "Go-live review",
+    "detail": "Final title, visibility and local recording choice"
+  },
+  {
+    "name": "33_live_studio",
+    "title": "Live studio",
+    "detail": "Live state, clear end-stream control, independent local preview"
+  },
+  {
+    "name": "34_session_report",
+    "title": "Session summary",
+    "detail": "Recording, performance summary and director timeline"
+  },
+  {
+    "name": "35_notifications",
+    "title": "Notification popover",
+    "detail": "Concise status updates with a clear-all action"
+  },
+  {
+    "name": "36_profile",
+    "title": "Account popover",
+    "detail": "Workspace, appearance and account shortcuts"
+  },
+  {
+    "name": "37_search",
+    "title": "Command search",
+    "detail": "Searchable navigation with matching results"
+  },
+  {
+    "name": "38_compact",
+    "title": "Compact studio",
+    "detail": "Responsive layout preserving navigation and critical controls"
+  },
+  {
+    "name": "39_accessibility",
+    "title": "Accessible appearance",
+    "detail": "Reduced transparency and larger supporting text"
+  }
+]

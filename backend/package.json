@@ -1,0 +1,30 @@
+{
+  "name": "vr-ai-detector-catalog",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "bundle": "wrangler deploy --dry-run --outdir dist",
+    "test": "npm run check && npm run bundle && node --import tsx --test tests/*.test.ts",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "set-developer-login": "node scripts/set-developer-login.mjs",
+    "setup-build-service": "node scripts/setup-build-service.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-2.0-or-later",
+  "type": "module",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261116.1",
+    "miniflare": "^5.20261113.0-beta",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.162.0"
+  },
+  "private": true
+}

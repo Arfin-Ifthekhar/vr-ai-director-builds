@@ -1,0 +1,80 @@
+{
+  "_README": "Boat-local frame (Unity): +x = starboard/right, +y = up, +z = bow/forward, metres. Values marked ESTIMATED were read off the 2026-10-02 screen recording, not from the scene. Replace them with the Transform values of RightDirectorCamera / LeftDirectorCamera in the FreeSailing scene before trusting absolute scores.",
+
+  "subject_keypoints": {
+    "_note": "ESTIMATED. Points the spectator should see. 'helm' is the logged HeadX/Y/Z minus ~0.8 m (player chest, at the SteeringWheel).",
+    "helm":        { "p": [-0.06, 3.7, -4.08], "weight": 3.0 },
+    "wheel":       { "p": [-0.06, 3.8, -3.30], "weight": 1.0 },
+    "bow":         { "p": [ 0.0,  3.0, 10.0 ], "weight": 1.0 },
+    "stern":       { "p": [ 0.0,  4.0, -8.0 ], "weight": 1.0 },
+    "mast_top":    { "p": [ 0.0, 14.0,  1.5 ], "weight": 0.5 },
+    "port_rail":   { "p": [-3.2,  3.2,  1.0 ], "weight": 0.5 },
+    "stbd_rail":   { "p": [ 3.2,  3.2,  1.0 ], "weight": 0.5 }
+  },
+
+  "cameras": {
+    "PLAYER": {
+      "_note": "First-person. Uses logged Head position; mode 'rigid' = inherits boat pitch/roll (HeadRotX/Z).",
+      "type": "first_person", "shot": "close", "fov": 90,
+      "offset": "HEAD", "look_at": [0.0, 4.2, 20.0], "mode": "rigid",
+      "known_occlusion": 0.68,
+      "_occlusion_note": "Measured in the 2026-10-02 recording: ~68% of the PLAYER frame (22.0-31.4 s) was black/occluded (no HMD in Play Mode). Set to null once CameraQualityProbe logs real occlusion."
+    },
+    "LEFT_DIRECTOR": {
+      "_note": "ESTIMATED offset from recording: port side, ahead of the helm, elevated. Child of Boat in the hierarchy, so rigid (horizon sways).",
+      "type": "director", "shot": "medium", "fov": 60,
+      "offset": [-9.0, 8.0, 7.0], "look_at": [-0.06, 3.7, -2.0], "mode": "rigid",
+      "known_occlusion": 0.01
+    },
+    "RIGHT_DIRECTOR": {
+      "_note": "ESTIMATED: mirror of LEFT_DIRECTOR on the starboard side.",
+      "type": "director", "shot": "medium", "fov": 60,
+      "offset": [9.0, 8.0, 7.0], "look_at": [-0.06, 3.7, -2.0], "mode": "rigid",
+      "known_occlusion": 0.01
+    },
+    "TRAILING": {
+      "_note": "NEW W3 angle (proposed). Behind and above the stern, follows heading only (horizon stays level), yaw smoothed.",
+      "type": "chase", "shot": "medium", "fov": 60,
+      "offset": [0.0, 9.0, -20.0], "look_at": [0.0, 4.0, 2.0], "mode": "yaw_smoothed", "smooth_tau_s": 1.5
+    },
+    "WIDE": {
+      "_note": "NEW W3 angle (proposed). Far 3/4-front establishing shot, yaw-only, heavily smoothed.",
+      "type": "establishing", "shot": "wide", "fov": 55,
+      "offset": [-28.0, 14.0, 26.0], "look_at": [0.0, 4.0, 0.0], "mode": "yaw_smoothed", "smooth_tau_s": 3.0
+    }
+  },
+
+  "shot_size_targets": {
+    "_note": "Target fraction of frame height covered by the subject's projected bounding box, per shot type.",
+    "close":  { "target": 0.85, "tol": 0.25 },
+    "medium": { "target": 0.60, "tol": 0.20 },
+    "wide":   { "target": 0.30, "tol": 0.15 }
+  },
+
+  "comfort": {
+    "_note": "Starting thresholds, to be tuned with Sherzod's viewer mini-test. deg/s of camera rotation seen by the spectator.",
+    "yaw_rate_ok": 10.0, "yaw_rate_bad": 40.0,
+    "roll_pitch_rate_ok": 3.0, "roll_pitch_rate_bad": 15.0
+  },
+
+  "unknown_occlusion_prior": 0.8,
+
+  "weights": {
+    "_note": "Hand-set v0 base weights (renormalised at scoring time). Replace by fit_weights() once ratings exist.",
+    "visibility": 0.25, "occlusion_free": 0.15, "action_salience": 0.05,
+    "size_fit": 0.10, "composition": 0.10, "lead_room": 0.05, "horizon_level": 0.05,
+    "comfort_rotation": 0.15, "subject_stability": 0.10
+  },
+
+  "context_weights": {
+    "_note": "Overrides of base weights per game context (He et al.-style idioms: show the action when something happens).",
+    "TURN":     { "action_salience": 0.30, "size_fit": 0.05 },
+    "STRAIGHT": { "action_salience": 0.05 }
+  },
+
+  "editing": {
+    "_note": "Used by the Viterbi shot selector.",
+    "cut_cost": 0.15, "line_cross_cost": 0.20, "min_shot_s": 3.0,
+    "max_shot_s": 12.0, "stale_cost_per_s": 0.03
+  }
+}

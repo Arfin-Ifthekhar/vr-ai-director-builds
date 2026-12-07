@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../VRAIDetector.Core/VRAIDetector.Core.csproj" />
+    <ProjectReference Include="../VRAIDetector.GameIntegration/VRAIDetector.GameIntegration.csproj" />
+    <ProjectReference Include="../VRAIDetector.Media/VRAIDetector.Media.csproj" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+    <InternalsVisibleTo Include="VRAIDetector.Services.Tests" />
+  </ItemGroup>
+</Project>

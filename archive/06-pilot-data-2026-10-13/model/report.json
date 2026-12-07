@@ -1,0 +1,77 @@
+{
+  "info": {
+    "n_sessions": 3,
+    "split_mode": "by-session",
+    "n_train": 425,
+    "n_val": 419,
+    "n_test": 2077,
+    "sources": [
+      "manual"
+    ],
+    "hidden": [
+      16
+    ],
+    "synthetic": false,
+    "games": [
+      "karting"
+    ],
+    "label_lag": 0.4
+  },
+  "metrics": {
+    "n_test_ticks": 2077,
+    "model_top1": 0.40828117477130477,
+    "model_logloss": 1.3404951095581055,
+    "random_top1": 0.25,
+    "most_frequent_top1": 0.40828117477130477,
+    "rule_based_top1": 0.05633124699085219,
+    "confusion_rows_human_cols_model": [
+      [
+        0,
+        399,
+        0,
+        0
+      ],
+      [
+        0,
+        848,
+        0,
+        0
+      ],
+      [
+        0,
+        588,
+        0,
+        0
+      ],
+      [
+        0,
+        242,
+        0,
+        0
+      ]
+    ],
+    "after_event_top1": {
+      "Overtake": {
+        "ticks": 431,
+        "model": 0.44779582366589327,
+        "rule": 0.06264501160092807
+      }
+    },
+    "stream_sim": {
+      "model_with_switcher": {
+        "agreement_with_human": 0.47472315840154067,
+        "cuts_per_min": 0.2634247888852125,
+        "mean_shot_s": 113.8844985961914
+      },
+      "human": {
+        "cuts_per_min": 3.687947044392975,
+        "mean_shot_s": 15.184599812825521
+      },
+      "rule_with_switcher": {
+        "agreement_with_human": 0.1791044776119403,
+        "cuts_per_min": 7.639318877671163,
+        "mean_shot_s": 7.5922999064127605
+      }
+    }
+  }
+}

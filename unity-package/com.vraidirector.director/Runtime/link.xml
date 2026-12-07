@@ -1,4 +1,0 @@
-<linker>
-  <!-- Nothing in the game references the director directly; keep it when managed code stripping is on. -->
-  <assembly fullname="VRAIDirector.Runtime" preserve="all" />
-</linker>

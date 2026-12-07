@@ -1,0 +1,85 @@
+{
+  "rows": 50,
+  "duration_s": 49.12,
+  "log_rate_hz": 1.0,
+  "weights": {
+    "visibility": 0.25,
+    "occlusion_free": 0.15,
+    "action_salience": 0.05,
+    "size_fit": 0.1,
+    "composition": 0.1,
+    "lead_room": 0.05,
+    "horizon_level": 0.05,
+    "comfort_rotation": 0.15,
+    "subject_stability": 0.1
+  },
+  "context_weights": {
+    "TURN": {
+      "action_salience": 0.3,
+      "size_fit": 0.05
+    },
+    "STRAIGHT": {
+      "action_salience": 0.05
+    }
+  },
+  "mean_score": {
+    "logged_rule": 0.635,
+    "director": 0.821,
+    "greedy_upper_bound": 0.823
+  },
+  "cuts": {
+    "logged_rule": 3,
+    "director": 4,
+    "greedy": 3
+  },
+  "line_crossings": {
+    "logged_rule": 2,
+    "director": 0,
+    "greedy": 0
+  },
+  "agreement_director_vs_logged": 0.0,
+  "director_share": {
+    "TRAILING": 0.7,
+    "WIDE": 0.3
+  },
+  "per_camera_mean_score": {
+    "LEFT_DIRECTOR": 0.747,
+    "PLAYER": 0.524,
+    "RIGHT_DIRECTOR": 0.75,
+    "TRAILING": 0.822,
+    "WIDE": 0.8
+  },
+  "per_camera_score_by_event": {
+    "STRAIGHT": {
+      "LEFT_DIRECTOR": 0.798,
+      "PLAYER": 0.474,
+      "RIGHT_DIRECTOR": 0.775,
+      "TRAILING": 0.897,
+      "WIDE": 0.901
+    },
+    "TURN_LEFT": {
+      "LEFT_DIRECTOR": 0.718,
+      "PLAYER": 0.549,
+      "RIGHT_DIRECTOR": 0.736,
+      "TRAILING": 0.779,
+      "WIDE": 0.742
+    },
+    "TURN_RIGHT": {
+      "LEFT_DIRECTOR": 0.721,
+      "PLAYER": 0.556,
+      "RIGHT_DIRECTOR": 0.737,
+      "TRAILING": 0.781,
+      "WIDE": 0.745
+    }
+  },
+  "sensitivity": {
+    "TURN": {
+      "TRAILING": 0.987,
+      "RIGHT_DIRECTOR": 0.013
+    },
+    "STRAIGHT": {
+      "WIDE": 0.81,
+      "TRAILING": 0.19
+    }
+  }
+}

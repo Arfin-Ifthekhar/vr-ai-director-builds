@@ -1,25 +1,38 @@
-# VR AI Director build service
+# VR AI Director
 
-Builds open-source Unity VR games for Windows with [VR AI Director](https://download.vr-ai-director.workers.dev/) built in, and publishes them to the VR AI Director game library.
+A Windows desktop app that streams VR games to YouTube with an **AI camera director**. While the player wears the headset, spectator cameras inside the game follow the action and the director picks the best shot. The app captures that view, previews it, records it and streams it, without changing what the player sees.
 
-**How it runs:** a developer pastes a GitHub link into VR AI Director (Settings → Developer access → Build a game from GitHub). The catalog service starts `.github/workflows/build-game.yml`, which:
+- **Download (Windows x64):** https://download.vr-ai-director.workers.dev/
+- **Current version:** 0.4.11
+- **Handover guide for new developers:** [HANDOVER.md](HANDOVER.md). Start here.
 
-1. **Checks the game:** a public repository with an open-source licence (MIT, Apache-2.0, BSD, GPL…), a Unity project, and an available Unity build image for its exact editor version.
-2. **Builds it:** the workflow downloads the source (with Git LFS), adds `unity-package/com.vraidirector.director` to the project and builds a Windows 64-bit Mono player with [GameCI](https://game-ci.com/). The builder writes a director profile that finds the head camera of Meta (OVRCameraRig), XR Interaction Toolkit and SteamVR rigs on its own. If a Quest-only project has VR turned on only for Android, the builder copies those VR loaders to Windows.
-3. **Publishes it:** it zips the player, records SHA-256 checksums, attaches the ZIP to a release in this repository, and adds the game to the library as **Unverified**.
+## What's in this repository
 
-A developer then installs the Unverified build from the app, tests it with a headset, and marks it **Supported** so everyone can install it.
+| Folder | Contents |
+|---|---|
+| `src/` | Desktop app (C# / .NET 10 / Avalonia) with an embedded libobs video engine, and the `vraid-gamebuilder` tool |
+| `tests/` | xUnit tests for every project (293 tests, run on macOS or Windows) |
+| `plugins/` | Director plugin for Steam games (BepInEx) and First Hand scripts |
+| `build-service/` | Director package built into open-source Unity games, the AutoDirector link, and the build workflow's scripts |
+| `.github/workflows/build-game.yml` | Automatic game builds on GitHub Actions |
+| `backend/` | Cloudflare Worker + D1: game library, website, developer login, Google sign-in, builds |
+| `scripts/`, `packaging/` | Build, installer and release scripts |
+| `docs/` | Technical documents, reports, user guide and design ([index](docs/README.md)) |
+| `tools/` | Build-checking and patching tools, catalog check, icon |
+| `archive/` | Earlier semester work (AutoDirector, Karting, ML training, Plan B) ([index](archive/README.md)) |
 
-The director inside a build stays inactive unless the VR AI Director desktop app launches the game. The app passes a one-time pipe name and session token.
+**Releases** of this repository hold the game downloads used by the library (one release per game build) and the app's release files (`app-v0.4.11`).
 
-## Releases
-Each release is a Windows build of the named open-source project at the named commit, plus VR AI Director's director package. The game keeps its own licence: see the linked source repository. The director package and build scripts here are GPL-2.0-or-later (see `LICENSE`).
+## Quick start
 
-## Setup (once)
-Secrets: `UNITY_EMAIL`, `UNITY_PASSWORD`, `UNITY_LICENSE` and `VRAID_BUILDER_TOKEN`. Variable: `VRAID_SITE`. They are set by `backend/scripts/setup-build-service.mjs` in the VR AI Director source.
+```bash
+dotnet build VRAIDetector.slnx -c Release      # .NET SDK 10.0.404
+dotnet test tests/VRAIDetector.App.Tests -c Release
+cd backend && npm ci && npm test              # Node 22.12+
+```
 
-## Security
-- Workflow inputs never reach a shell directly.
-- The job that runs a game's own Unity code has a read-only token and no publishing token.
-- Only signed-in VR AI Director developers can start builds, and the catalog limits how many run.
-- Games run editor code during the build, so use a Unity account dedicated to builds.
+The app's video engine, headset check and game launch run only on Windows x64. See [HANDOVER.md](HANDOVER.md#8-getting-started-build-test-and-run) for full setup, running, releasing and deploying.
+
+## Licence
+
+GPL-2.0-or-later (see `LICENSE`), because the app embeds libobs from OBS Studio. Third-party notices: `THIRD-PARTY-NOTICES.md`, `SOURCE-DEPENDENCIES.md`, `licenses/`. Each game in the releases keeps its own licence (see its source repository).

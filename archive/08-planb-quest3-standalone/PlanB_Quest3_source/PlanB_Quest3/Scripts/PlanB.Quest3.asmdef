@@ -1,0 +1,17 @@
+{
+  "name": "PlanB.Quest3",
+  "rootNamespace": "PlanB.Quest3",
+  "references": [
+    "KartGame",
+    "Capstone.AutoDirector"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,9 +1,14 @@
 # Builds an open-source Unity VR game for Windows with VR AI Director built in, publishes the ZIP as a
 # GitHub release in this repository and adds it to the VR AI Director game library as "Unverified".
 # Started by the catalog service when a developer selects "Build from GitHub" in the desktop app.
+# The scripts and the director package it uses live in build-service/ (see build-service/README.md).
 #
 # Security: workflow inputs never reach a shell directly (they pass through env and are validated);
 # the job that runs the game's own Unity code gets no publishing token and a read-only GITHUB_TOKEN.
+# It DOES get the Unity account (UNITY_LICENSE / UNITY_EMAIL / UNITY_PASSWORD): Unity can't build without it, and any
+# third-party project can run its own editor scripts during the build, which can read them. Use a separate, dedicated
+# Unity account for these secrets (never a personal or company account), and change its password if a build of an
+# untrusted repository ever looks suspicious.
 name: Build game
 run-name: "Build ${{ inputs.game_id }} from ${{ inputs.repository }}"
 
@@ -44,7 +49,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - id: check
-        working-directory: scripts
+        working-directory: build-service/scripts
         env:
           REPOSITORY: ${{ inputs.repository }}
           REF: ${{ inputs.ref }}
@@ -73,7 +78,7 @@ jobs:
           lfs: true
           persist-credentials: false
       - name: Add VR AI Director to the project
-        run: cp -R service/unity-package/com.vraidirector.director project/Packages/com.vraidirector.director
+        run: cp -R service/build-service/unity-package/com.vraidirector.director project/Packages/com.vraidirector.director
       - name: Build for Windows (Unity ${{ needs.prepare.outputs.unity }}, Mono)
         uses: game-ci/unity-builder@v4
         env:
@@ -90,7 +95,7 @@ jobs:
           versioning: None
           allowDirtyBuild: true
       - name: Package the build
-        working-directory: service/scripts
+        working-directory: service/build-service/scripts
         run: python3 package.py "$GITHUB_WORKSPACE/build/StandaloneWindows64" "${{ needs.prepare.outputs.game_id }}" "$GITHUB_WORKSPACE/dist"
       - uses: actions/upload-artifact@v4
         with: { name: game-build, path: dist/, retention-days: 2, compression-level: 0 }
@@ -114,11 +119,11 @@ jobs:
           REPOSITORY: ${{ needs.prepare.outputs.repository }}
           COMMIT: ${{ needs.prepare.outputs.commit }}
         run: |
-          gh release view "$TAG" >/dev/null 2>&1 && gh release delete "$TAG" --yes --cleanup-tag
+          # Releases are never replaced: the tag names this build, and a catalog entry always gets the file it pins.
           gh release create "$TAG" dist/*.zip --title "$TITLE ($TAG)" \
             --notes "Windows build of https://github.com/$REPOSITORY at $COMMIT with VR AI Director built in. Install through the VR AI Director app."
       - name: Add to the game library
-        working-directory: scripts
+        working-directory: build-service/scripts
         env:
           GAME_ID: ${{ needs.prepare.outputs.game_id }}
           REPOSITORY: ${{ needs.prepare.outputs.repository }}
@@ -139,7 +144,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
-      - working-directory: scripts
+      - working-directory: build-service/scripts
         env:
           VRAID_BUILDER_TOKEN: ${{ secrets.VRAID_BUILDER_TOKEN }}
           REASON: ${{ needs.prepare.outputs.commit == '' && 'The repository check failed. Open the run log for the reason.' || 'The Unity build or publishing failed. Open the run log for details.' }}

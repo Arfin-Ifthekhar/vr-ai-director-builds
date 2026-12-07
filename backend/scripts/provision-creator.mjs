@@ -1,0 +1,11 @@
+import { randomBytes, createHmac } from 'node:crypto';
+import { mkdir, writeFile, chmod } from 'node:fs/promises';
+import { resolve } from 'node:path';
+const folder=resolve(import.meta.dirname,'../../.private');
+await mkdir(folder,{recursive:true,mode:0o700});await chmod(folder,0o700);
+const username='creator',password=randomBytes(32).toString('base64url'),pepper=randomBytes(32).toString('base64url');
+const verifier=createHmac('sha256',pepper).update(`creator-password\0${username}\0${password}`).digest('hex');
+const secrets={CREATOR_USERNAME:username,CREATOR_PASSWORD_HASH:verifier,AUTH_PEPPER:pepper};
+await writeFile(resolve(folder,'cloudflare-secrets.json'),JSON.stringify(secrets),{mode:0o600,flag:'wx'});
+await writeFile(resolve(folder,'creator-credentials.txt'),`VR AI Director creator access\nUsername: ${username}\nPassword: ${password}\n\nKeep this file private. Never bundle it with the Windows app.\nThis random password is not replaceable with a human-chosen password. Rotate using a new generated credential and revoke sessions.\n`,{mode:0o600,flag:'wx'});
+console.log('Generated private creator credentials and Cloudflare secret input under .private. No secrets printed.');
