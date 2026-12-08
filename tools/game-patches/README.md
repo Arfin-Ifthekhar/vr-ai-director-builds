@@ -9,6 +9,8 @@ Build any of the C# tools with the project SDK: `DOTNET_ROOT=../../.tools/dotnet
   compiled from the `<vraidirector-pipe>` section of build-service/AutoDirector-link/VRAIDirectorLink.cs).
   Since 2026-12-07 it also applies the two fixes first patched into 8926f00 (never put in the teammate's source):
   BroadcastServer listens on Loopback and AIPanel stays hidden when VR AI Director launched the game (skipped if present).
+  After patching, copy VRAIDirector.LinkPipe.dll into `<Game>_Data/Managed` AND add it to `<Game>_Data/ScriptingAssemblies.json`
+  (append "VRAIDirector.LinkPipe.dll" to `names` and 16 to `types`), as in every published VGun build.
 - `fhpatch/` — First Hand fe85757: StreamServer.Start returns when launched by the app; DirectorWebServer uses Loopback then.
 - `rzip.py` — list or read files inside a remote zip (HTTP range requests) without downloading it.
 - `u16.py` — search UTF-16 string literals in a .NET assembly.

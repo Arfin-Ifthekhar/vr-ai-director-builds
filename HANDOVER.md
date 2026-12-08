@@ -515,7 +515,7 @@ Full description: `docs/GAME_INTEGRATION.md`.
 | 0.4.10 | 27 Nov | `app.manifest`: fixes the app closing on every game launch. |
 | 0.4.11 | 27 Nov | Director connects in the background with retries; Go live no longer waits for it. Win32 pipe fallback for Unity 2020 games; Game Builder refuses builds without it. |
 
-Game updates: VGun f4a4815 (7 Dec, patched), North Star 009bd0e and First Hand 696f968 (4 Dec). Details of each change: `.features/` ledgers and `docs/reports/`.
+Game updates: North Star 009bd0e (4 Dec); VGun f1318bb (8 Dec, patched; three camera angles again) and First Hand 1c6c0bd (8 Dec, unchanged; its web viewer and moderator fixes are now in the teammate's source). Details of each change: `.features/` ledgers and `docs/reports/`.
 
 ---
 
@@ -543,7 +543,7 @@ Game updates: VGun f4a4815 (7 Dec, patched), North Star 009bd0e and First Hand 6
 ## 13. Known issues and suggested next steps
 
 **Must do first**
-1. **Headset test on Windows** with 0.4.11: VGun f4a4815, North Star 009bd0e, First Hand 696f968. For each, check:
+1. **Headset test on Windows** with 0.4.11: VGun f1318bb, North Star 009bd0e, First Hand 1c6c0bd. For each, check:
    - the director connects;
    - the stream reaches YouTube at 720p30;
    - the headset view is unchanged.
@@ -552,7 +552,7 @@ Game updates: VGun f4a4815 (7 Dec, patched), North Star 009bd0e and First Hand 6
 2. **Get the fixes into the teammates' game source**, so builds stop needing binary patches:
    - **VGun:** use the current `VRAIDirectorLink.cs` (with `VRAIDirectorPipe`); `BroadcastServer` on `IPAddress.Loopback` when `VRAIDETECTOR_PIPE` is set; `AIPanel` hidden then.
    - **North Star:** web viewer on loopback when launched by the app.
-   - **First Hand:** `StreamServer` off and `DirectorWebServer` on loopback when launched by the app; remove the moderator key from the scenes.
+   - **First Hand:** done in the 8 Dec build (web viewer on localhost unless `FIRSTHAND_ALLOW_LAN=1`; moderator key only from `FIRSTHAND_MOD_KEY` or `mod_key.txt`). Its `FrameDiagnostics` writes a per-frame CSV to `Sessions/` on every run unless `FIRSTHAND_FRAME_DIAG=0`; consider turning it off for release builds.
 3. **Update the renamed GitHub owner** in config:
    - `BUILDS_REPO` in `backend/wrangler.jsonc`;
    - `DefaultRepository` in `src/VRAIDirector.GameBuilder/Publisher.cs` and its help text in `Program.cs`;
