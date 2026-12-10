@@ -463,6 +463,7 @@ public sealed partial class MainWindow : Window
         RenderPage();
         _ = InitializeAccountAsync();
         StartHeadsetWatch();
+        StartKeepAwake();
         RenderNavigation();
         await ShowUncleanExitReportAsync();
     }

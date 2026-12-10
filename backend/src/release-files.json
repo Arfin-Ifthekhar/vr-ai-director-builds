@@ -1,45 +1,47 @@
 {
-  "installer": "VR-AI-Director-Setup-0.4.11.exe",
-  "developerKit": "VR-AI-Director-DeveloperKit-0.4.11.zip",
+  "installer": "VR-AI-Director-Setup-0.4.12.exe",
+  "developerKit": "VR-AI-Director-DeveloperKit-0.4.12.zip",
   "gameBuilder": "VR-AI-Director-GameBuilder-win-x64.zip",
   "split": [
     {
-      "name": "VR-AI-Director-Setup-0.4.11.exe",
-      "size": 73019200,
+      "name": "VR-AI-Director-Setup-0.4.12.exe",
+      "size": 73026959,
       "parts": [
-        "/release/setup-0.4.11.000",
-        "/release/setup-0.4.11.001",
-        "/release/setup-0.4.11.002",
-        "/release/setup-0.4.11.003"
+        "/release/setup-0.4.12.000",
+        "/release/setup-0.4.12.001",
+        "/release/setup-0.4.12.002",
+        "/release/setup-0.4.12.003"
       ]
     },
     {
-      "name": "VR-AI-Director-DeveloperKit-0.4.11.zip",
-      "size": 309655112,
+      "name": "VR-AI-Director-DeveloperKit-0.4.12.zip",
+      "size": 355758819,
       "parts": [
-        "/release/devkit-0.4.11.000",
-        "/release/devkit-0.4.11.001",
-        "/release/devkit-0.4.11.002",
-        "/release/devkit-0.4.11.003",
-        "/release/devkit-0.4.11.004",
-        "/release/devkit-0.4.11.005",
-        "/release/devkit-0.4.11.006",
-        "/release/devkit-0.4.11.007",
-        "/release/devkit-0.4.11.008",
-        "/release/devkit-0.4.11.009",
-        "/release/devkit-0.4.11.010",
-        "/release/devkit-0.4.11.011",
-        "/release/devkit-0.4.11.012",
-        "/release/devkit-0.4.11.013",
-        "/release/devkit-0.4.11.014"
+        "/release/devkit-0.4.12.000",
+        "/release/devkit-0.4.12.001",
+        "/release/devkit-0.4.12.002",
+        "/release/devkit-0.4.12.003",
+        "/release/devkit-0.4.12.004",
+        "/release/devkit-0.4.12.005",
+        "/release/devkit-0.4.12.006",
+        "/release/devkit-0.4.12.007",
+        "/release/devkit-0.4.12.008",
+        "/release/devkit-0.4.12.009",
+        "/release/devkit-0.4.12.010",
+        "/release/devkit-0.4.12.011",
+        "/release/devkit-0.4.12.012",
+        "/release/devkit-0.4.12.013",
+        "/release/devkit-0.4.12.014",
+        "/release/devkit-0.4.12.015",
+        "/release/devkit-0.4.12.016"
       ]
     },
     {
       "name": "VR-AI-Director-GameBuilder-win-x64.zip",
-      "size": 32244162,
+      "size": 32244545,
       "parts": [
-        "/release/gamebuilder-0.4.11.000",
-        "/release/gamebuilder-0.4.11.001"
+        "/release/gamebuilder-0.4.12.000",
+        "/release/gamebuilder-0.4.12.001"
       ]
     }
   ]

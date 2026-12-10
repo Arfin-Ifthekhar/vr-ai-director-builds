@@ -5,7 +5,7 @@ namespace VRAIDirector.GameBuilder;
 /// <summary>Uploads a finished build as a GitHub release and writes the library entry with its download link.</summary>
 public sealed class Publisher(Action<string> log)
 {
-    public const string DefaultRepository = "VR-AI-Director-hub/vr-ai-director-builds";
+    public const string DefaultRepository = "Arfin-Ifthekhar/vr-ai-director-builds";
 
     public async Task<string> PublishAsync(string outputFolder, string repository, CancellationToken ct)
     {

@@ -27,6 +27,6 @@ The Unity log is in `vraid-builds/<game>/unity-build.log`.
 ```
 vraid-gamebuilder publish vraid-builds/firsthand/output
 ```
-This uploads the ZIP as a release in `VR-AI-Director-hub/vr-ai-director-builds` and finishes `manifest.json`. Then, in VR AI Director, open **Settings → Developer access → Import manifest** and choose that file. The game appears as **Unverified**. Test it with a headset, then mark it **Supported**. Rebuilding a game replaces the previous build, which goes back to Unverified.
+This uploads the ZIP as a release in `Arfin-Ifthekhar/vr-ai-director-builds` and finishes `manifest.json`. Then, in VR AI Director, open **Settings → Developer access → Import manifest** and choose that file. The game appears as **Unverified**. Test it with a headset, then mark it **Supported**. Rebuilding a game replaces the previous build, which goes back to Unverified.
 
 Download the tool: `artifacts/VR-AI-Director-GameBuilder-win-x64.zip` (self-contained, no .NET needed). Its source is in `src/VRAIDirector.GameBuilder`.

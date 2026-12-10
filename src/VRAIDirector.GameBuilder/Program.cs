@@ -20,7 +20,7 @@ const string Help = """
           --out <folder>              Where the package goes (default: ./vraid-builds/<id>/output)
       vraid-gamebuilder publish <output folder> [--repo owner/name]
           Uploads the ZIP as a GitHub release (needs the gh tool, signed in) and finishes manifest.json.
-          Default repository: VR-AI-Director-hub/vr-ai-director-builds
+          Default repository: Arfin-Ifthekhar/vr-ai-director-builds
       vraid-gamebuilder doctor
           Checks git, Git LFS, Unity Hub, installed Unity editors and gh.
 

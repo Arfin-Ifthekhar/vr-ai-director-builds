@@ -27,7 +27,7 @@
   },
   "preview_urls": false,
   "vars": {
-    "BUILDS_REPO": "VR-AI-Director-hub/vr-ai-director-builds",
+    "BUILDS_REPO": "Arfin-Ifthekhar/vr-ai-director-builds",
     // Public ID of the "VR AI Director app" Desktop OAuth client (Google Cloud project vr-ai-director). The secret is a Worker secret.
     "GOOGLE_CLIENT_ID": "594726357243-cq3l4mn9hgnq090djsdvtvc40a3aufi5.apps.googleusercontent.com"
   }

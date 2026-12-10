@@ -3,7 +3,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>VRAIDirector</AssemblyName>
-    <Version>0.4.11</Version>
+    <Version>0.4.12</Version>
     <Product>VR AI Director</Product>
     <Company>VR AI Director</Company>
     <Description>VR AI Director desktop studio</Description>

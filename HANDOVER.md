@@ -2,7 +2,7 @@
 
 This guide is for the students who continue VR AI Director next semester. It explains what the project is, where every file lives and what it does, which tools and services it uses, how to build, run, change and release it, what is finished, and what is still open. Read it top to bottom once; afterwards use the table of contents.
 
-Handover date: 7 December 2026. App version at handover: **0.4.11** (live since 27 November 2026).
+Handover date: 7 December 2026. App version at handover: **0.4.11** (live since 27 November 2026). Current app version: **0.4.12** (10 December 2026).
 
 ## Contents
 
@@ -45,7 +45,7 @@ The games in the library at handover are our team's three Unity games (**VGun**,
 
 **Works and is tested automatically (on macOS):**
 - The whole solution builds; 293 .NET tests pass (1 skipped) across 5 test projects, and 57 backend tests pass.
-- The live website, catalog, developer login, Google sign-in, session history sync, automatic builds and the download of 0.4.11.
+- The live website, catalog, developer login, Google sign-in, session history sync, automatic builds and the download of the current app version.
 
 **Built and released, but not yet confirmed on Windows hardware with a headset:**
 - The video engine on the team's Windows laptop (Intel + NVIDIA graphics). Versions 0.4.5–0.4.10 fixed one start-up and crash cause each; 0.4.10 fixed the crash on every game launch and 0.4.11 made "Go live" independent of the AI director connection. A full live stream on that PC with 0.4.11 has not been reported yet.
@@ -61,13 +61,13 @@ The games in the library at handover are our team's three Unity games (**VGun**,
 | What | Address |
 |---|---|
 | Website and downloads | https://download.vr-ai-director.workers.dev/ |
-| Installer 0.4.11 | https://download.vr-ai-director.workers.dev/downloads/VR-AI-Director-Setup-0.4.11.exe |
+| Installer 0.4.12 | https://download.vr-ai-director.workers.dev/downloads/VR-AI-Director-Setup-0.4.12.exe |
 | Game library (JSON) | https://download.vr-ai-director.workers.dev/v1/catalog?features=steam |
 | Latest app version (JSON) | https://download.vr-ai-director.workers.dev/v1/app-release |
 | Service health | https://download.vr-ai-director.workers.dev/health |
 | This repository | https://github.com/Arfin-Ifthekhar/vr-ai-director-builds |
 | Game downloads | GitHub Releases of this repository (one release per game build; the catalog pins each by SHA-256) |
-| App release files | GitHub release `app-v0.4.11` of this repository (installer, developer kit, Game Builder, checksums) |
+| App release files | GitHub release `app-v0.4.12` of this repository (installer, developer kit, Game Builder, checksums) |
 | Team game sources | VGun: https://github.com/Jetss3/VGuns-Unity-VR · First Hand: based on https://github.com/oculus-samples/Unity-FirstHand (team fork: islomobidov751-code/Unity-FirstHand) · North Star: based on https://github.com/oculus-samples/Unity-NorthStar |
 
 The GitHub account was renamed from `VR-AI-Director-hub` to `Arfin-Ifthekhar`. GitHub redirects the old name, so old links and the game download URLs in the catalog still work. See section 13 for the config values that still use the old name.
@@ -452,7 +452,7 @@ Always decompile and check the new `Assembly-CSharp.dll` (`tools/game-patches/dc
 4. `cd backend && npm ci && npm test`, then `npx wrangler deploy`.
 5. Check the website, `/v1/app-release` and a full download. Upload the files as a GitHub release `app-v<version>` too.
 
-Details: `docs/UPDATES.md`. The website serves release files from `delivery-assets/release/` (not in Git), so **deploying the Worker without staging a release first removes the downloads.** If you only change Worker code, first rebuild `delivery-assets/release/` from the current release files. Download them from the `app-v0.4.11` GitHub release into `artifacts/` and run step 3.
+Details: `docs/UPDATES.md`. The website serves release files from `delivery-assets/release/` (not in Git), so **deploying the Worker without staging a release first removes the downloads.** If you only change Worker code, first rebuild `delivery-assets/release/` from the current release files. Download them from the `app-v<current version>` GitHub release into `artifacts/` and run step 3.
 
 ### Change the database
 Add `backend/migrations/0004_<name>.sql`, test locally (`--local`), then `npx wrangler d1 migrations apply vr-ai-detector-catalog --remote`. Never edit an applied migration.
@@ -480,11 +480,12 @@ Full description: `docs/GAME_INTEGRATION.md`.
 
 ## 11. Features and improvements by version
 
-**Implemented features (0.4.11):**
+**Implemented features (0.4.12):**
 - Game library with search, compatibility status and setup progress.
 - Safe game download and setup with SHA-256 checks.
 - Steam game support with add/remove director.
 - Windowed 1280×720 launch.
+- Keeps the PC and its display awake while a game, stream or recording runs.
 - Automatic window capture.
 - AI director control: shot lock, automatic mode, style, smoothing, minimum shot time, presets and live telemetry.
 - Audio: game audio and microphone, filters.
@@ -514,6 +515,7 @@ Full description: `docs/GAME_INTEGRATION.md`.
 | 0.4.9 | 26 Nov | Window capture instead of game capture, crash report, windowed games. |
 | 0.4.10 | 27 Nov | `app.manifest`: fixes the app closing on every game launch. |
 | 0.4.11 | 27 Nov | Director connects in the background with retries; Go live no longer waits for it. Win32 pipe fallback for Unity 2020 games; Game Builder refuses builds without it. |
+| 0.4.12 | 10 Dec | Keeps Windows and the display awake during a game, stream or recording: the headset went black a few minutes into play when Windows turned the display off or slept (`MainWindow.KeepAwake.cs`). GitHub owner name updated in the Game Builder and Worker. |
 
 Game updates: North Star 17cea55 (8 Dec, unchanged; director now favours the player's view, player-body fallback removed); VGun f1318bb (8 Dec, patched; three camera angles again) and First Hand 1c6c0bd (8 Dec, unchanged; its web viewer and moderator fixes are now in the teammate's source). Details of each change: `.features/` ledgers and `docs/reports/`.
 
@@ -543,7 +545,7 @@ Game updates: North Star 17cea55 (8 Dec, unchanged; director now favours the pla
 ## 13. Known issues and suggested next steps
 
 **Must do first**
-1. **Headset test on Windows** with 0.4.11: VGun f1318bb, North Star 17cea55, First Hand 1c6c0bd. For each, check:
+1. **Headset test on Windows** with 0.4.12 (play for at least 15 minutes without touching the PC, to confirm the black-screen fix): VGun f1318bb, North Star 17cea55, First Hand 1c6c0bd. For each, check:
    - the director connects;
    - the stream reaches YouTube at 720p30;
    - the headset view is unchanged.
@@ -553,12 +555,7 @@ Game updates: North Star 17cea55 (8 Dec, unchanged; director now favours the pla
    - **VGun:** use the current `VRAIDirectorLink.cs` (with `VRAIDirectorPipe`); `BroadcastServer` on `IPAddress.Loopback` when `VRAIDETECTOR_PIPE` is set; `AIPanel` hidden then.
    - **North Star:** web viewer (port 8090) listens on all networks, even when launched by the app (009bd0e and 17cea55 are unpatched; `tools/game-patches/nspatch` or a source fix to `IPAddress.Loopback` when `VRAIDETECTOR_PIPE` is set would close it).
    - **First Hand:** done in the 8 Dec build (web viewer on localhost unless `FIRSTHAND_ALLOW_LAN=1`; moderator key only from `FIRSTHAND_MOD_KEY` or `mod_key.txt`). Its `FrameDiagnostics` writes a per-frame CSV to `Sessions/` on every run unless `FIRSTHAND_FRAME_DIAG=0`; consider turning it off for release builds.
-3. **Update the renamed GitHub owner** in config:
-   - `BUILDS_REPO` in `backend/wrangler.jsonc`;
-   - `DefaultRepository` in `src/VRAIDirector.GameBuilder/Publisher.cs` and its help text in `Program.cs`;
-   - `docs/LOCAL_GAME_BUILDS.md`.
-
-   Both still say `VR-AI-Director-hub/vr-ai-director-builds`. GitHub redirects for now, but a new account with the old name would break it. Change these with the next release and Worker deploy.
+3. Done in 0.4.12: the Game Builder, Worker (`BUILDS_REPO`) and `docs/LOCAL_GAME_BUILDS.md` now use `Arfin-Ifthekhar/vr-ai-director-builds`.
 
 **Known limitations**
 - `LocalLatencyMs` (game event → preview delay) is not measured; the 500 ms target is unverified.
